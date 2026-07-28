@@ -10,13 +10,7 @@ Public light pollution maps rely on a single sensor calibrated for old orange so
 
 Duskmeter holds both data sources against each other, flags the divergence, and produces an estimate that doesn't quietly understate the problem.
 
-## Features
 
-- **Interactive 3D globe** — Real Earth texture with Bortle-scale city light pollution visualization, built with Three.js
-- **Site-by-site tracking** — Per-location brightness trends, Bortle class estimates, and threshold alerts
-- **Dual-trend comparison** — Side-by-side satellite-only vs. corrected (fused) trends for every site
-- **Global summary** — Aggregate statistics across all tracked sites
-- **Night vision mode** — Red-shifted theme for dark-adapted work
 
 ## Tech stack
 
