@@ -6,7 +6,7 @@
   let { children } = $props();
 </script>
 <svelte:head>
-  <title>Noctera — Light Pollution Tracker</title>
+  <title>Duskmeter — Light Pollution Tracker</title>
   <meta name="description" content="Reconciling satellite and ground-truth data to track light pollution." />
 </svelte:head>
 <Header />

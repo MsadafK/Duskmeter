@@ -128,7 +128,7 @@ section::after{
   left:15%;
   right:15%;
   height:1px;
-  background:linear-gradient(90deg, transparent, var(--led), var(--sodium), transparent);
+  background:linear-gradient(90deg, transparent, var(--sodium), transparent);
   opacity:0.15;
   pointer-events:none;
 }
@@ -221,7 +221,7 @@ nav{
   transition:all .2s;
   white-space:nowrap;
 }
-.nav-cta:hover{background:var(--led); color:#06111c;}
+.nav-cta:hover{opacity:0.8;}
 :global(.cta-msg){font-family:var(--mono); font-size:12.5px; color:var(--good); min-height:18px;}
 
 .hero{
@@ -302,15 +302,18 @@ nav{
   letter-spacing:0.03em;
   text-shadow:0 1px 6px rgba(0,0,0,0.8);
 }
-.gl-legend-item em{font-style:italic; color:var(--ink-dim);}
+
 .gl-swatch{
   width:7px;height:7px;
   border-radius:50%;
   flex-shrink:0;
   order:1;
 }
-.gl-swatch.led-dot{background:var(--led);box-shadow:0 0 8px var(--led);}
-.gl-swatch.sodium-dot{background:var(--sodium);box-shadow:0 0 5px var(--sodium);opacity:0.7;}
+.gl-swatch.bortle-9{background:rgb(255,50,10);box-shadow:0 0 8px rgb(255,50,10);}
+.gl-swatch.bortle-7{background:rgb(230,150,30);box-shadow:0 0 6px rgb(230,150,30);}
+.gl-swatch.bortle-5{background:rgb(180,200,40);box-shadow:0 0 5px rgb(180,200,40);}
+.gl-swatch.bortle-3{background:rgb(30,130,160);box-shadow:0 0 5px rgb(30,130,160);}
+.gl-swatch.bortle-1{background:rgb(10,50,100);box-shadow:0 0 5px rgb(10,50,100);}
 .btn{
   font-family:var(--mono);
   font-size:13.5px;
@@ -523,7 +526,11 @@ section{
   margin-top:52px;
 }
 .step{border-top:1px solid var(--line); padding-top:18px;}
-.step .step-n{font-family:var(--mono); font-size:12px; color:var(--ink-faint); margin-bottom:12px;}
+.step .step-n{font-family:var(--mono); font-size:12px; color:var(--ink-faint); margin-bottom:12px; display:flex; align-items:center; gap:8px;}
+.step .step-n::before{content:""; width:5px; height:5px; border-radius:50%; display:inline-block;}
+.step:nth-child(1) .step-n::before{background:var(--led);box-shadow:0 0 6px var(--led);}
+.step:nth-child(2) .step-n::before{background:var(--sodium);box-shadow:0 0 6px var(--sodium);}
+.step:nth-child(3) .step-n::before{background:var(--led);box-shadow:0 0 6px var(--led);}
 .step h3{font-family:var(--sans); font-weight:600; font-size:16px; margin-bottom:10px;}
 .step p{font-size:14.5px; color:var(--ink-dim);}
 
@@ -554,13 +561,21 @@ section{
   margin-bottom:22px;
   font-family:var(--font-display); font-weight:600; font-size:19px; font-style:italic;
   border:1px solid var(--line);
-  color:var(--led);
   transition:all .3s ease;
+}
+.aud-card:nth-child(2) .aud-mark{color:var(--sodium);}
+.aud-card .aud-mark{
+  color:var(--led);
 }
 .aud-card:hover .aud-mark{
   border-color:var(--led);
   box-shadow:0 0 20px var(--led-soft);
   background:var(--led-soft);
+}
+.aud-card:nth-child(2):hover .aud-mark{
+  border-color:var(--sodium);
+  box-shadow:0 0 20px var(--sodium-soft);
+  background:var(--sodium-soft);
 }
 .aud-card h3{font-size:17px; font-weight:600; margin-bottom:12px;}
 .aud-card p{font-size:14.5px; color:var(--ink-dim);}
@@ -625,10 +640,10 @@ section{
 .cta-form input:focus{outline:2px solid var(--led); outline-offset:2px; border-color:var(--led);}
 .cta-form button{
   font-family:var(--mono); font-size:13.5px; font-weight:600;
-  background:var(--led); color:#06111c; border:none;
+  background:var(--sodium); color:#0a0e17; border:none;
   padding:14px 26px; border-radius:999px; cursor:pointer; transition:background .2s;
 }
-.cta-form button:hover{background:#6ec3ee;}
+.cta-form button:hover{background:#f0b050;}
 
 footer{
   border-top:1px solid var(--line);
@@ -639,7 +654,7 @@ footer{
 }
 .foot-links{display:flex; gap:26px; font-size:13.5px; color:var(--ink-dim);}
 .foot-links a{text-decoration:none;}
-.foot-links a:hover{color:var(--ink);}
+.foot-links a:hover{color:var(--sodium);}
 .foot-fine{font-family:var(--mono); font-size:11px; color:var(--ink-faint); margin-top:24px; line-height:1.8;}
 
 @media (max-width:1000px){
@@ -762,8 +777,11 @@ footer{
       </div>
     </div>
     <div class="globe-legend">
-      <span class="gl-legend-item"><span class="gl-swatch led-dot"></span>LED light <em>satellites miss</em></span>
-      <span class="gl-legend-item"><span class="gl-swatch sodium-dot"></span>Satellite-visible glow</span>
+      <span class="gl-legend-item"><span class="gl-swatch bortle-9"></span>Bortle&nbsp;9&nbsp;— severely polluted</span>
+      <span class="gl-legend-item"><span class="gl-swatch bortle-7"></span>Bortle&nbsp;7&nbsp;— suburban glow</span>
+      <span class="gl-legend-item"><span class="gl-swatch bortle-5"></span>Bortle&nbsp;5&nbsp;— suburban transition</span>
+      <span class="gl-legend-item"><span class="gl-swatch bortle-3"></span>Bortle&nbsp;3&nbsp;— rural sky</span>
+      <span class="gl-legend-item"><span class="gl-swatch bortle-1"></span>Bortle&nbsp;1&nbsp;— pristine dark</span>
     </div>
   </section>
 

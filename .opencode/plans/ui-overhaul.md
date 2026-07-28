@@ -1,4 +1,4 @@
-# Noctera UI Overhaul Plan
+# Duskmeter UI Overhaul Plan
 
 ## Design Direction
 Mission Control bones + SaaS polish. Serious scientific instrument aesthetic.

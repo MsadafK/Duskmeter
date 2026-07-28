@@ -17,60 +17,62 @@
 
   const landRings = worldRings as [number,number][][];
 
-  interface City{name:string;lat:number;lng:number;pop:number;led:number;spread:number}
+  interface City{name:string;lat:number;lng:number;pop:number;spread:number;bortle:number}
 
   const cities:City[] = [
-    { name:"New York", lat:40.71, lng:-74.01, pop:8.4, led:0.85, spread:0.25 },
-    { name:"London", lat:51.51, lng:-0.13, pop:8.9, led:0.9, spread:0.22 },
-    { name:"Tokyo", lat:35.68, lng:139.69, pop:13.9, led:0.75, spread:0.35 },
-    { name:"Shanghai", lat:31.23, lng:121.47, pop:24.9, led:0.8, spread:0.5 },
-    { name:"São Paulo", lat:-23.55, lng:-46.63, pop:12.3, led:0.6, spread:0.35 },
-    { name:"Mumbai", lat:19.08, lng:72.88, pop:12.5, led:0.5, spread:0.3 },
-    { name:"Delhi", lat:28.70, lng:77.10, pop:16.8, led:0.45, spread:0.4 },
-    { name:"Beijing", lat:39.91, lng:116.40, pop:21.5, led:0.7, spread:0.45 },
-    { name:"Cairo", lat:30.04, lng:31.24, pop:9.5, led:0.55, spread:0.25 },
-    { name:"Los Angeles", lat:34.05, lng:-118.24, pop:4.0, led:0.9, spread:0.3 },
-    { name:"Moscow", lat:55.76, lng:37.62, pop:12.5, led:0.5, spread:0.3 },
-    { name:"Istanbul", lat:41.01, lng:28.98, pop:15.5, led:0.65, spread:0.3 },
-    { name:"Paris", lat:48.86, lng:2.35, pop:2.2, led:0.9, spread:0.15 },
-    { name:"Sydney", lat:-33.87, lng:151.21, pop:5.3, led:0.7, spread:0.2 },
-    { name:"Buenos Aires", lat:-34.60, lng:-58.38, pop:15.5, led:0.5, spread:0.35 },
-    { name:"Jakarta", lat:-6.21, lng:106.85, pop:10.6, led:0.6, spread:0.3 },
-    { name:"Karachi", lat:24.86, lng:67.01, pop:14.9, led:0.5, spread:0.3 },
-    { name:"Seoul", lat:37.57, lng:126.98, pop:9.8, led:0.8, spread:0.25 },
-    { name:"Mexico City", lat:19.43, lng:-99.13, pop:8.9, led:0.65, spread:0.3 },
-    { name:"Lagos", lat:6.52, lng:3.38, pop:14.9, led:0.3, spread:0.35 },
-    { name:"Kinshasa", lat:-4.33, lng:15.31, pop:11.6, led:0.25, spread:0.2 },
-    { name:"Bogotá", lat:4.71, lng:-74.07, pop:10.8, led:0.55, spread:0.25 },
-    { name:"Lima", lat:-12.06, lng:-77.04, pop:9.8, led:0.5, spread:0.2 },
-    { name:"Bangalore", lat:12.97, lng:77.59, pop:12.3, led:0.6, spread:0.25 },
-    { name:"Chicago", lat:41.88, lng:-87.63, pop:2.7, led:0.85, spread:0.2 },
-    { name:"Tehran", lat:35.69, lng:51.39, pop:8.7, led:0.45, spread:0.2 },
-    { name:"Bangkok", lat:13.76, lng:100.50, pop:10.5, led:0.6, spread:0.25 },
-    { name:"Madrid", lat:40.42, lng:-3.70, pop:3.2, led:0.75, spread:0.15 },
-    { name:"Dubai", lat:25.20, lng:55.27, pop:3.3, led:0.8, spread:0.15 },
-    { name:"Berlin", lat:52.52, lng:13.41, pop:3.6, led:0.8, spread:0.12 },
-    { name:"Rome", lat:41.90, lng:12.50, pop:2.9, led:0.7, spread:0.1 },
-    { name:"Toronto", lat:43.65, lng:-79.38, pop:2.9, led:0.85, spread:0.2 },
-    { name:"Singapore", lat:1.35, lng:103.82, pop:5.6, led:0.8, spread:0.15 },
-    { name:"Hong Kong", lat:22.32, lng:114.17, pop:7.5, led:0.8, spread:0.2 },
-    { name:"Taipei", lat:25.03, lng:121.57, pop:7.0, led:0.8, spread:0.15 },
-    { name:"Manila", lat:14.60, lng:120.98, pop:13.0, led:0.6, spread:0.25 },
-    { name:"Kuala Lumpur", lat:3.14, lng:101.69, pop:7.8, led:0.7, spread:0.2 },
-    { name:"Dhaka", lat:23.81, lng:90.42, pop:21.0, led:0.45, spread:0.3 },
-    { name:"Riyadh", lat:24.71, lng:46.67, pop:7.0, led:0.6, spread:0.15 },
-    { name:"Baghdad", lat:33.32, lng:44.36, pop:8.1, led:0.35, spread:0.2 },
-    { name:"Johannesburg", lat:-26.20, lng:28.04, pop:5.6, led:0.35, spread:0.15 },
-    { name:"Cape Town", lat:-33.92, lng:18.42, pop:4.6, led:0.35, spread:0.12 },
-    { name:"Rio de Janeiro", lat:-22.91, lng:-43.17, pop:13.4, led:0.55, spread:0.3 },
-    { name:"Santiago", lat:-33.45, lng:-70.66, pop:7.2, led:0.55, spread:0.18 },
-    { name:"Melbourne", lat:-37.81, lng:144.96, pop:5.0, led:0.7, spread:0.15 },
-    { name:"San Francisco", lat:37.77, lng:-122.42, pop:0.9, led:0.95, spread:0.12 },
-    { name:"Amsterdam", lat:52.37, lng:4.90, pop:1.2, led:0.9, spread:0.08 },
-    { name:"Stockholm", lat:59.33, lng:18.07, pop:1.6, led:0.8, spread:0.08 },
-    { name:"Athens", lat:37.98, lng:23.73, pop:3.2, led:0.65, spread:0.1 },
-    { name:"Seattle", lat:47.61, lng:-122.33, pop:4.0, led:0.9, spread:0.15 },
-    { name:"Miami", lat:25.76, lng:-80.19, pop:6.2, led:0.85, spread:0.18 }
+    { name:"New York", lat:40.71, lng:-74.01, pop:8.4, spread:0.25, bortle:9 },
+    { name:"London", lat:51.51, lng:-0.13, pop:8.9, spread:0.22, bortle:9 },
+    { name:"Tokyo", lat:35.68, lng:139.69, pop:13.9, spread:0.35, bortle:9 },
+    { name:"Shanghai", lat:31.23, lng:121.47, pop:24.9, spread:0.5, bortle:9 },
+    { name:"São Paulo", lat:-23.55, lng:-46.63, pop:12.3, spread:0.35, bortle:9 },
+    { name:"Mumbai", lat:19.08, lng:72.88, pop:12.5, spread:0.3, bortle:9 },
+    { name:"Delhi", lat:28.70, lng:77.10, pop:16.8, spread:0.4, bortle:9 },
+    { name:"Beijing", lat:39.91, lng:116.40, pop:21.5, spread:0.45, bortle:9 },
+    { name:"Cairo", lat:30.04, lng:31.24, pop:9.5, spread:0.25, bortle:9 },
+    { name:"Los Angeles", lat:34.05, lng:-118.24, pop:4.0, spread:0.3, bortle:9 },
+    { name:"Moscow", lat:55.76, lng:37.62, pop:12.5, spread:0.3, bortle:9 },
+    { name:"Istanbul", lat:41.01, lng:28.98, pop:15.5, spread:0.3, bortle:9 },
+    { name:"Paris", lat:48.86, lng:2.35, pop:2.2, spread:0.15, bortle:9 },
+    { name:"Jakarta", lat:-6.21, lng:106.85, pop:10.6, spread:0.3, bortle:9 },
+    { name:"Karachi", lat:24.86, lng:67.01, pop:14.9, spread:0.3, bortle:9 },
+    { name:"Seoul", lat:37.57, lng:126.98, pop:9.8, spread:0.25, bortle:9 },
+    { name:"Mexico City", lat:19.43, lng:-99.13, pop:8.9, spread:0.3, bortle:9 },
+    { name:"Lagos", lat:6.52, lng:3.38, pop:14.9, spread:0.35, bortle:9 },
+    { name:"Manila", lat:14.60, lng:120.98, pop:13.0, spread:0.25, bortle:9 },
+    { name:"Dhaka", lat:23.81, lng:90.42, pop:21.0, spread:0.3, bortle:9 },
+    { name:"Bangkok", lat:13.76, lng:100.50, pop:10.5, spread:0.25, bortle:9 },
+    { name:"Hong Kong", lat:22.32, lng:114.17, pop:7.5, spread:0.2, bortle:9 },
+    { name:"Taipei", lat:25.03, lng:121.57, pop:7.0, spread:0.15, bortle:9 },
+    { name:"Kuala Lumpur", lat:3.14, lng:101.69, pop:7.8, spread:0.2, bortle:9 },
+    { name:"Singapore", lat:1.35, lng:103.82, pop:5.6, spread:0.15, bortle:9 },
+
+    { name:"Buenos Aires", lat:-34.60, lng:-58.38, pop:15.5, spread:0.35, bortle:8 },
+    { name:"Kinshasa", lat:-4.33, lng:15.31, pop:11.6, spread:0.2, bortle:8 },
+    { name:"Bogotá", lat:4.71, lng:-74.07, pop:10.8, spread:0.25, bortle:8 },
+    { name:"Lima", lat:-12.06, lng:-77.04, pop:9.8, spread:0.2, bortle:8 },
+    { name:"Bangalore", lat:12.97, lng:77.59, pop:12.3, spread:0.25, bortle:8 },
+    { name:"Rio de Janeiro", lat:-22.91, lng:-43.17, pop:13.4, spread:0.3, bortle:8 },
+    { name:"Tehran", lat:35.69, lng:51.39, pop:8.7, spread:0.2, bortle:8 },
+    { name:"Baghdad", lat:33.32, lng:44.36, pop:8.1, spread:0.2, bortle:8 },
+    { name:"Riyadh", lat:24.71, lng:46.67, pop:7.0, spread:0.15, bortle:8 },
+    { name:"Chicago", lat:41.88, lng:-87.63, pop:2.7, spread:0.2, bortle:8 },
+    { name:"Toronto", lat:43.65, lng:-79.38, pop:2.9, spread:0.2, bortle:8 },
+    { name:"Miami", lat:25.76, lng:-80.19, pop:6.2, spread:0.18, bortle:8 },
+    { name:"Madrid", lat:40.42, lng:-3.70, pop:3.2, spread:0.15, bortle:8 },
+    { name:"Rome", lat:41.90, lng:12.50, pop:2.9, spread:0.1, bortle:8 },
+    { name:"Berlin", lat:52.52, lng:13.41, pop:3.6, spread:0.12, bortle:8 },
+    { name:"Dubai", lat:25.20, lng:55.27, pop:3.3, spread:0.15, bortle:8 },
+    { name:"Santiago", lat:-33.45, lng:-70.66, pop:7.2, spread:0.18, bortle:8 },
+    { name:"San Francisco", lat:37.77, lng:-122.42, pop:0.9, spread:0.12, bortle:8 },
+    { name:"Johannesburg", lat:-26.20, lng:28.04, pop:5.6, spread:0.15, bortle:8 },
+
+    { name:"Sydney", lat:-33.87, lng:151.21, pop:5.3, spread:0.2, bortle:7 },
+    { name:"Melbourne", lat:-37.81, lng:144.96, pop:5.0, spread:0.15, bortle:7 },
+    { name:"Cape Town", lat:-33.92, lng:18.42, pop:4.6, spread:0.12, bortle:7 },
+    { name:"Athens", lat:37.98, lng:23.73, pop:3.2, spread:0.1, bortle:7 },
+    { name:"Seattle", lat:47.61, lng:-122.33, pop:4.0, spread:0.15, bortle:7 },
+    { name:"Amsterdam", lat:52.37, lng:4.90, pop:1.2, spread:0.08, bortle:7 },
+    { name:"Stockholm", lat:59.33, lng:18.07, pop:1.6, spread:0.08, bortle:7 }
   ];
 
   function buildEarthTexture(w:number,h:number):HTMLCanvasElement{
@@ -113,6 +115,30 @@
   onMount(async ()=>{
     const THREE = await import("three");
     const { OrbitControls } = await import("three/examples/jsm/controls/OrbitControls.js");
+
+    function bortleColor(b:number){
+      const stops:number[][]=[
+        [0x0d,0x1b,0x3e],
+        [0x1a,0x43,0x8f],
+        [0x15,0x70,0xb5],
+        [0x20,0x8f,0x7c],
+        [0xf1,0xb8,0x1d],
+        [0xf0,0x80,0x10],
+        [0xd9,0x4a,0x0a],
+        [0xb3,0x23,0x1a],
+        [0x7a,0x10,0x10],
+      ];
+      const t=Math.max(0,Math.min(1,(b-1)/8));
+      const idx=t*8;
+      const i=Math.min(Math.floor(idx),7);
+      const f=idx-i;
+      const a=stops[i],bSt=stops[i+1];
+      return new THREE.Color(
+        (a[0]+(bSt[0]-a[0])*f)/255,
+        (a[1]+(bSt[1]-a[1])*f)/255,
+        (a[2]+(bSt[2]-a[2])*f)/255,
+      );
+    }
 
     const RADIUS = 6;
     let w = container.clientWidth;
@@ -219,15 +245,13 @@
     const orbit1 = new THREE.Mesh(new THREE.RingGeometry(RADIUS*1.4,RADIUS*1.41,128), orbitMat(0x4fb4e8,0.03));
     orbit1.rotation.x=Math.PI*0.55; orbit1.rotation.z=Math.PI*0.15; scene.add(orbit1);
 
-    const ledCol = new THREE.Color(0x4fb4e8);
-    const sodiumCol = new THREE.Color(0xe8952e);
-
     const corePos:number[]=[],coreCol:number[]=[],coreSize:number[]=[];
     for(const c of cities){
       const [x,y,z]=toXYZ(c.lat,c.lng,RADIUS*1.008);
-      const col=ledCol.clone().lerp(sodiumCol,1-c.led);
-      corePos.push(x,y,z); coreCol.push(col.r,col.g,col.b); coreSize.push(0.05+c.pop/30*0.1);
-      for(let i=0;i<Math.floor(3+c.pop*1.5);i++){
+      const col=bortleColor(c.bortle);
+      corePos.push(x,y,z); coreCol.push(col.r,col.g,col.b); coreSize.push(0.05+c.bortle/20*0.15+c.pop/40*0.1);
+      const n=Math.floor(3+c.bortle*1.2+c.pop);
+      for(let i=0;i<n;i++){
         const a=Math.random()*Math.PI*2,a2=Math.random()*Math.PI*2;
         const d=c.spread*(0.05+Math.random()*0.8);
         const cx=x+Math.cos(a)*Math.cos(a2)*d, cy=y+Math.sin(a2)*d, cz=z+Math.sin(a)*Math.cos(a2)*d;
@@ -249,8 +273,9 @@
     const heatPos:number[]=[],heatCol:number[]=[],heatSize:number[]=[];
     for(const c of cities){
       const [x,y,z]=toXYZ(c.lat,c.lng,RADIUS*1.008);
-      const col=ledCol.clone().lerp(sodiumCol,1-c.led);
-      for(let i=0;i<Math.floor(6+c.pop*3);i++){
+      const col=bortleColor(c.bortle);
+      const n=Math.floor(3+c.bortle*1.5+c.pop);
+      for(let i=0;i<n;i++){
         const a=Math.random()*Math.PI*2,a2=Math.random()*Math.PI*2;
         const d=c.spread*(0.1+Math.random()*0.9);
         const gx=x+Math.cos(a)*Math.cos(a2)*d, gy=y+Math.sin(a2)*d, gz=z+Math.sin(a)*Math.cos(a2)*d;
@@ -275,9 +300,10 @@
     const satPos:number[]=[],satCol:number[]=[],satSize:number[]=[];
     for(const c of cities){
       const [x,y,z]=toXYZ(c.lat,c.lng,RADIUS*1.008);
-      const satMix=1-c.led, satSpread=c.spread*0.25;
-      const sc=sodiumCol.clone().lerp(ledCol,satMix);
-      for(let i=0;i<Math.floor(2+c.pop*0.5);i++){
+      const satSpread=c.spread*0.25;
+      const sc=bortleColor(c.bortle);
+      const n=Math.floor(1+c.bortle*0.5+c.pop*0.3);
+      for(let i=0;i<n;i++){
         const a=Math.random()*Math.PI*2,a2=Math.random()*Math.PI*2;
         const d=satSpread*(0.2+Math.random()*0.8);
         const gx=x+Math.cos(a)*Math.cos(a2)*d, gy=y+Math.sin(a2)*d, gz=z+Math.sin(a)*Math.cos(a2)*d;
@@ -300,22 +326,14 @@
     const shell2 = new THREE.Mesh(new THREE.SphereGeometry(RADIUS*1.1,32,32),shellMat.clone());
     shell2.material.opacity=0.008; scene.add(shell2);
 
-    const labels:City[] = cities.filter(c=>c.pop>5||(c.led>0.8&&c.pop>2));
+    const labels:City[] = cities; // all 53 cities — occlusion hides far-side
     const labelObjects:any[] = [];
     for(const c of labels){
       const el = document.createElement("div");
-      el.textContent = c.name;
-      const ledPct = Math.round(c.led*100);
-      el.style.cssText = `color:rgba(237,240,247,0.75);font-family:'JetBrains Mono','SF Mono',monospace;font-size:9px;font-weight:500;letter-spacing:0.04em;white-space:nowrap;pointer-events:none;text-shadow:0 1px 8px rgba(0,0,0,0.95),0 0 4px rgba(0,0,0,1);line-height:1;text-transform:uppercase;transition:opacity .25s ease;`;
-      const dot = document.createElement("span");
-      dot.style.cssText = "display:inline-block;width:3px;height:3px;border-radius:50%;margin-right:5px;vertical-align:middle;";
-      const mix = c.led;
-      const r = Math.round(79*mix+232*(1-mix));
-      const g = Math.round(180*mix+149*(1-mix));
-      const b = Math.round(232*mix+46*(1-mix));
-      dot.style.background = `rgb(${r},${g},${b})`;
-      dot.style.boxShadow = `0 0 4px rgb(${r},${g},${b})`;
-      el.prepend(dot);
+      const col=bortleColor(c.bortle);
+      const br=Math.round(col.r*255), bg=Math.round(col.g*255), bb=Math.round(col.b*255);
+      el.innerHTML = `<span style="display:inline-block;width:4px;height:4px;border-radius:50%;margin-right:5px;vertical-align:middle;background:rgb(${br},${bg},${bb});box-shadow:0 0 5px rgb(${br},${bg},${bb})"></span>${c.name} <span style="opacity:0.5;font-size:8px">B${c.bortle}</span>`;
+      el.style.cssText = `color:rgba(237,240,247,0.85);font-family:'JetBrains Mono','SF Mono',monospace;font-size:10px;font-weight:500;letter-spacing:0.04em;white-space:nowrap;pointer-events:none;text-shadow:0 1px 8px rgba(0,0,0,0.95),0 0 4px rgba(0,0,0,1);line-height:1;text-transform:uppercase;transition:opacity .25s ease;`;
 
       const label = new CSS2DObject(el);
       const [x,y,z] = toXYZ(c.lat, c.lng, RADIUS*1.15);

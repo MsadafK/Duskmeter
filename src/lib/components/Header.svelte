@@ -20,7 +20,7 @@
   <div class="max-w-[1440px] mx-auto flex items-center gap-6 px-6 h-[60px]">
     <a href="/" class="flex items-center gap-2.5 shrink-0 no-underline hover:no-underline group">
       <div class="w-3 h-3 rounded-full bg-accent" style="box-shadow:0 0 10px var(--accent);animation:pulse-dot 3s ease-in-out infinite"></div>
-      <span class="text-xl font-bold tracking-tight text-accent no-underline" style="font-family:var(--font-display)">Noctera</span>
+      <span class="text-xl font-bold tracking-tight text-accent no-underline" style="font-family:var(--font-display)">Duskmeter</span>
     </a>
     <nav class="hidden sm:flex items-center gap-1 flex-1">
       {#each links as link}

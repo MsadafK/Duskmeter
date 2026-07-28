@@ -22,7 +22,7 @@
     <section use:observe class="rounded-2xl border border-border-main bg-surface p-6 relative overflow-hidden opacity-0" style="border-left:3px solid var(--accent)">
       <span class="absolute top-4 right-6 text-4xl font-bold font-mono" style="color:var(--accent);opacity:0.06">01</span>
       <h2 class="text-base font-medium mb-3" style="font-family:var(--font-display)">What We Measure</h2>
-      <p class="text-sm leading-relaxed text-text-dim leading-7">Noctera tracks light pollution at the world's most important dark-sky sites by reconciling two fundamentally different kinds of measurement: satellite radiance and citizen science star counts.</p>
+      <p class="text-sm leading-relaxed text-text-dim leading-7">Duskmeter tracks light pollution at the world's most important dark-sky sites by reconciling two fundamentally different kinds of measurement: satellite radiance and citizen science star counts.</p>
     </section>
 
     <section use:observe class="rounded-2xl border border-border-main bg-surface p-6 relative overflow-hidden opacity-0" style="border-left:3px solid var(--stable)">
