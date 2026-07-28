@@ -1,6 +1,7 @@
 <script lang="ts">
   import { theme } from "$lib/stores/theme";
   import { page } from "$app/stores";
+  import { slide } from "svelte/transition";
   import { Satellite, Globe, BookOpen, Moon, Sun, Monitor } from "@lucide/svelte";
 
   let mobileOpen = $state(false);
@@ -30,7 +31,7 @@
           <link.icon size={14} />
           {link.label}
           {#if $page.url.pathname === link.href}
-            <span class="absolute bottom-[-2px] left-2 right-2 h-[2px] rounded-full bg-accent" style="box-shadow:0 0 6px var(--accent)"></span>
+            <span class="absolute bottom-[-2px] left-2 right-2 h-[2px] rounded-full bg-accent animate-fade-in" style="box-shadow:0 0 6px var(--accent)"></span>
           {/if}
         </a>
       {/each}
@@ -48,9 +49,9 @@
   </div>
   <div class="glow-line"></div>
   {#if mobileOpen}
-    <nav class="sm:hidden p-3 border-t border-border-main flex flex-col gap-1 panel m-3 mt-0" style="box-shadow:var(--panel-shadow)">
+    <nav transition:slide={{ duration: 200 }} class="sm:hidden p-3 border-t border-border-main flex flex-col gap-1 panel m-3 mt-0" style="box-shadow:var(--panel-shadow)">
       {#each links as link}
-        <a href={link.href} class="flex items-center gap-2 px-3 py-2.5 text-sm rounded-lg no-underline hover:no-underline {$page.url.pathname === link.href ? 'text-accent bg-accent-glow' : 'text-text-dim hover:bg-elevated'}" onclick={() => mobileOpen = false}><link.icon size={14}/>{link.label}</a>
+        <a href={link.href} class="flex items-center gap-2 px-3 py-2.5 text-sm rounded-lg no-underline hover:no-underline transition-all duration-150 {$page.url.pathname === link.href ? 'text-accent bg-accent-glow' : 'text-text-dim hover:bg-elevated'}" onclick={() => mobileOpen = false}><link.icon size={14}/>{link.label}</a>
       {/each}
       <button onclick={() => { cycleTheme(); mobileOpen = false; }} class="flex items-center gap-2 px-3 py-2.5 text-sm text-text-dim rounded-lg hover:bg-elevated w-full text-left transition-colors">Theme: {$theme === "light" ? "Light" : $theme === "dark" ? "Dark" : "Night Vision"}</button>
     </nav>

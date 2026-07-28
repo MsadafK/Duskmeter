@@ -3,6 +3,7 @@
   import { theme } from "$lib/stores/theme";
   import TrendChart from "./TrendChart.svelte";
   import Badge from "$lib/components/ui/badge.svelte";
+  import { fade, scale } from "svelte/transition";
   import { X, AlertTriangle, Crosshair, Zap, Star, Activity, TrendingUp, Shield } from "@lucide/svelte";
 
   function close() { selectedSiteId.set(null); }
@@ -16,10 +17,15 @@
 
 {#if $selectedSite}
 <!-- svelte-ignore a11y_click_events_have_key_events a11y_no_noninteractive_element_interactions -->
-  <div class="fixed inset-0 z-200" style="background:var(--overlay)" onclick={close} role="presentation"></div>
+  <div
+    transition:fade={{ duration: 150 }}
+    class="fixed inset-0 z-200" style="background:var(--overlay)" onclick={close} role="presentation"
+  ></div>
   <div class="fixed inset-0 z-201 flex items-center justify-center p-4 pointer-events-none">
     <!-- svelte-ignore a11y_click_events_have_key_events a11y_no_noninteractive_element_interactions -->
-    <div class="pointer-events-auto w-full max-w-[680px] max-h-[90vh] overflow-y-auto rounded-2xl border border-border-main bg-surface shadow-2xl p-6 panel" onclick={(e)=>e.stopPropagation()} role="document" style="border-top:2px solid var(--accent);box-shadow:var(--panel-shadow)">
+    <div
+      transition:scale={{ duration: 200, start: 0.95 }}
+      class="pointer-events-auto w-full max-w-[680px] max-h-[90vh] overflow-y-auto rounded-2xl border border-border-main bg-surface shadow-2xl p-6 panel" onclick={(e)=>e.stopPropagation()} role="document" style="border-top:2px solid var(--accent);box-shadow:var(--panel-shadow)">
       <div class="flex items-start justify-between mb-6">
         <div>
           <div class="flex items-center gap-2.5 mb-1">

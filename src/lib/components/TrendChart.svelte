@@ -3,6 +3,7 @@
   import type { SiteWithData } from "$lib/data/types";
   let { site, theme = "dark" }: { site: SiteWithData; theme?: string } = $props();
   let canvas: HTMLCanvasElement;
+
   function draw() {
     if (!canvas || !site) return;
     const ctx = canvas.getContext("2d"); if (!ctx) return;
@@ -108,4 +109,4 @@
   });
 </script>
 
-<div class="w-full h-[280px] relative"><canvas bind:this={canvas} class="w-full h-full block"></canvas></div>
+<div class="w-full h-[280px] relative animate-fade-in"><canvas bind:this={canvas} class="w-full h-full block"></canvas></div>

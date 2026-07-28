@@ -10,7 +10,7 @@
 <div class="flex flex-col gap-3 p-4 border-b border-border-main">
   <span class="text-[10px] font-semibold text-text-faint uppercase tracking-widest">Filters</span>
   <div class="relative">
-    <Search size={14} class="absolute left-3 top-1/2 -translate-y-1/2 text-text-faint pointer-events-none" />
+    <div class="absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none transition-opacity duration-200" class:opacity-0={!q}><Search size={14} class="text-text-faint" /></div>
     <input type="search" placeholder="Search sites..." value={q} oninput={(e) => { q = e.currentTarget.value; searchQuery.set(q); }} class="input-field" aria-label="Search sites" />
   </div>
   <div class="flex gap-2">

@@ -1,5 +1,5 @@
 import { writable, derived } from "svelte/store";
-import { sites, type SiteWithData } from "$lib/data/mock";
+import { sites } from "$lib/data/mock";
 
 export const selectedSiteId = writable<string | null>(null);
 export const selectedSite = derived(selectedSiteId, ($id) => $id ? sites.find(s => s.id === $id) ?? null : null);

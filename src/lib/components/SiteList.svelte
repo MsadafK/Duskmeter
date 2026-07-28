@@ -1,7 +1,8 @@
 <script lang="ts">
   import { selectedSiteId, filteredSites } from "$lib/stores/sites";
   import { Telescope, TreePine, Building2, MapPin, TrendingUp, SearchX } from "@lucide/svelte";
-
+  import { slide } from "svelte/transition";
+  import { flip } from "svelte/animate";
 
   function statusColor(s: string): string {
     if (s === "stable") return "var(--stable)";
@@ -12,7 +13,10 @@
 
 <div class="flex-1 overflow-y-auto px-3 py-3 space-y-1">
   {#each $filteredSites as site (site.id)}
-    <button onclick={() => selectedSiteId.set(site.id)}
+    <button
+      animate:flip={{ duration: 300 }}
+      transition:slide={{ duration: 200 }}
+      onclick={() => selectedSiteId.set(site.id)}
       class="w-full flex items-center gap-3 pl-3 pr-4 py-3 rounded-xl text-left transition-all duration-150 border cursor-pointer relative overflow-hidden {$selectedSiteId === site.id ? 'bg-elevated border-border-main' : 'bg-transparent border-transparent hover:bg-elevated hover:border-border-main'} focus-visible:outline-2 focus-visible:outline-accent"
       role="option" aria-selected={$selectedSiteId === site.id}
       style="{$selectedSiteId === site.id ? `box-shadow:inset 3px 0 0 0 ${statusColor(site.status)}` : ''}"
