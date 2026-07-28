@@ -7,6 +7,9 @@
 </svelte:head>
 
 <script lang="ts">
+  import { onMount } from "svelte";
+  import Globe from "$lib/components/Globe.svelte";
+
   function reveal(node: Element) {
     const observer = new IntersectionObserver(
       ([entry]) => {
@@ -36,11 +39,22 @@
   }
 
   let ctaMsg = $state("");
+  let scrollPct = $state(0);
 
   function handleSubmit(e: Event) {
     e.preventDefault();
     ctaMsg = "Thanks! We'll be in touch soon.";
   }
+
+  function handleScroll() {
+    const body = document.body;
+    scrollPct = window.scrollY / Math.max(1, body.scrollHeight - window.innerHeight);
+  }
+
+  onMount(() => {
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => window.removeEventListener("scroll", handleScroll);
+  });
 </script>
 
 <style>
@@ -79,9 +93,57 @@
     radial-gradient(1px 1px at 91% 12%, rgba(237,240,247,0.3), transparent),
     radial-gradient(1px 1px at 55% 88%, rgba(237,240,247,0.3), transparent),
     radial-gradient(1.5px 1.5px at 22% 92%, rgba(237,240,247,0.25), transparent),
-    radial-gradient(1px 1px at 64% 6%, rgba(237,240,247,0.3), transparent);
+    radial-gradient(1px 1px at 64% 6%, rgba(237,240,247,0.3), transparent),
+    radial-gradient(1px 1px at 5% 45%, rgba(79,180,232,0.3), transparent),
+    radial-gradient(1.5px 1.5px at 42% 8%, rgba(237,240,247,0.35), transparent),
+    radial-gradient(1px 1px at 76% 72%, rgba(232,149,46,0.2), transparent),
+    radial-gradient(1.2px 1.2px at 50% 50%, rgba(237,240,247,0.3), transparent),
+    radial-gradient(1.5px 1.5px at 18% 55%, rgba(79,180,232,0.25), transparent),
+    radial-gradient(1px 1px at 88% 58%, rgba(237,240,247,0.3), transparent),
+    radial-gradient(1px 1px at 30% 82%, rgba(237,240,247,0.2), transparent);
   background-repeat:no-repeat;
   opacity:0.6;
+  animation:twinkle 8s ease-in-out infinite alternate;
+}
+
+@keyframes twinkle {
+  0%{opacity:0.4}
+  100%{opacity:0.85}
+}
+
+.scroll-bar{
+  position:fixed;
+  top:0;left:0;right:0;
+  height:2px;
+  z-index:200;
+  background:linear-gradient(90deg, var(--led), var(--sodium));
+  transform-origin:0 50%;
+  transition:transform .1s linear;
+}
+
+section::after{
+  content:"";
+  position:absolute;
+  top:-1px;
+  left:15%;
+  right:15%;
+  height:1px;
+  background:linear-gradient(90deg, transparent, var(--led), var(--sodium), transparent);
+  opacity:0.15;
+  pointer-events:none;
+}
+
+.hero::after{display:none;}
+
+.hero h1 em{position:relative;}
+.hero h1 em::after{
+  content:"";
+  position:absolute;
+  bottom:2px;left:-4px;right:-4px;
+  height:3px;
+  background:var(--led);
+  opacity:0.3;
+  border-radius:2px;
 }
 
 .wrap{max-width:1180px; margin:0 auto; padding:0 32px; position:relative; z-index:1;}
@@ -163,12 +225,16 @@ nav{
 :global(.cta-msg){font-family:var(--mono); font-size:12.5px; color:var(--good); min-height:18px;}
 
 .hero{
-  padding:168px 0 100px;
+  padding:144px 0 100px;
   position:relative;
 }
-.hero-head{
-  max-width:760px;
+.hero-grid{
+  display:grid;
+  grid-template-columns:1fr 1.1fr;
+  gap:60px;
+  align-items:center;
 }
+.hero-text{min-width:0;}
 .hero h1{
   font-family:var(--font-display);
   font-weight:600;
@@ -189,7 +255,62 @@ nav{
 }
 .hero p.lede b{color:var(--ink); font-weight:500;}
 
-.btn-row{display:flex; gap:16px; flex-wrap:wrap; margin-bottom:88px;}
+.btn-row{display:flex; gap:16px; flex-wrap:wrap; margin-bottom:20px;}
+
+.hero-globe{
+  min-width:0;
+  position:relative;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+.hero-globe::before{
+  content:"";
+  position:absolute;
+  width:100%;
+  padding-bottom:100%;
+  max-width:520px;
+  border-radius:50%;
+  background:radial-gradient(circle, rgba(79,180,232,0.06) 0%, transparent 65%);
+  pointer-events:none;
+  z-index:-1;
+}
+.hero-globe{
+  width:100%;
+  aspect-ratio:1;
+}
+.hero-globe :global(.globe-container){width:100%;height:100%;}
+.globe-legend{
+  position:absolute;
+  bottom:24px;
+  right:32px;
+  z-index:10;
+  display:flex;
+  flex-direction:column;
+  align-items:flex-end;
+  gap:6px;
+  pointer-events:none;
+}
+.gl-legend-item{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  font-family:var(--mono);
+  font-size:10px;
+  color:var(--ink-faint);
+  line-height:1;
+  letter-spacing:0.03em;
+  text-shadow:0 1px 6px rgba(0,0,0,0.8);
+}
+.gl-legend-item em{font-style:italic; color:var(--ink-dim);}
+.gl-swatch{
+  width:7px;height:7px;
+  border-radius:50%;
+  flex-shrink:0;
+  order:1;
+}
+.gl-swatch.led-dot{background:var(--led);box-shadow:0 0 8px var(--led);}
+.gl-swatch.sodium-dot{background:var(--sodium);box-shadow:0 0 5px var(--sodium);opacity:0.7;}
 .btn{
   font-family:var(--mono);
   font-size:13.5px;
@@ -248,6 +369,8 @@ nav{
 .legend-swatch.sodium{background:var(--sodium); }
 
 .chart-svg{width:100%; height:auto; display:block;}
+.chart-svg .chart-glow{opacity:0; transition:opacity 1.5s ease 1s;}
+:global(.chart-svg.revealed .chart-glow){opacity:0.6;}
 .line-sodium{
   fill:none; stroke:var(--sodium); stroke-width:2.5; stroke-linecap:round; stroke-linejoin:round;
   stroke-dasharray:1; stroke-dashoffset:1;
@@ -416,9 +539,14 @@ section{
 .aud-card{
   background:var(--bg-panel);
   padding:38px 30px;
-  transition:background .25s;
+  transition:all .3s ease;
+  position:relative;
 }
-.aud-card:hover{background:var(--bg-panel-2);}
+.aud-card:hover{
+  background:var(--bg-panel-2);
+  transform:translateY(-4px);
+  box-shadow:0 8px 32px rgba(0,0,0,0.3);
+}
 .aud-mark{
   width:34px; height:34px;
   border-radius:8px;
@@ -427,6 +555,12 @@ section{
   font-family:var(--font-display); font-weight:600; font-size:19px; font-style:italic;
   border:1px solid var(--line);
   color:var(--led);
+  transition:all .3s ease;
+}
+.aud-card:hover .aud-mark{
+  border-color:var(--led);
+  box-shadow:0 0 20px var(--led-soft);
+  background:var(--led-soft);
 }
 .aud-card h3{font-size:17px; font-weight:600; margin-bottom:12px;}
 .aud-card p{font-size:14.5px; color:var(--ink-dim);}
@@ -441,6 +575,12 @@ section{
   grid-template-columns:1.4fr 0.9fr 1fr 1.2fr auto;
   align-items:center;
   gap:24px;
+  transition:all .3s ease;
+}
+.site-card:hover{
+  border-color:var(--ink-faint);
+  transform:translateX(3px);
+  box-shadow:0 4px 20px rgba(0,0,0,0.2);
 }
 .site-name{font-weight:600; font-size:15px; margin-bottom:4px;}
 .site-loc{font-family:var(--mono); font-size:11.5px; color:var(--ink-faint);}
@@ -502,6 +642,11 @@ footer{
 .foot-links a:hover{color:var(--ink);}
 .foot-fine{font-family:var(--mono); font-size:11px; color:var(--ink-faint); margin-top:24px; line-height:1.8;}
 
+@media (max-width:1000px){
+  .hero-grid{grid-template-columns:1fr; gap:40px;}
+  .hero-globe{max-width:420px; max-height:420px; margin:0 auto;}
+}
+
 @media (max-width:860px){
   .nav-links{display:none;}
   .spectrum-grid{grid-template-columns:1fr; gap:36px;}
@@ -520,6 +665,7 @@ footer{
 </style>
 
 <div id="landing-page">
+<div class="scroll-bar" style="transform:scaleX({scrollPct})"></div>
 <header>
   <nav>
     <div class="logo"><span class="dot"></span>DUSKMETER</div>
@@ -537,19 +683,25 @@ footer{
 <main>
 
   <!-- HERO -->
-  <section class="hero" style="border-top:none; padding-top:168px;">
+  <section class="hero" style="border-top:none; padding-top:144px;">
     <div class="wrap">
-      <div class="hero-head reveal in">
-        <div class="eyebrow">GROUND-TRUTH LIGHT POLLUTION TRACKING</div>
-        <h1>The sky is brightening faster than <em>satellites can see.</em></h1>
-        <p class="lede">Every light pollution map you've ever looked at comes from one sensor — and that sensor is structurally blind to the blue-rich LEDs replacing sodium streetlights worldwide. <b>Duskmeter tracks both records</b> — what the satellite reports and what people actually observe under the sky — and fuses them into an estimate that doesn't quietly understate the problem.</p>
-        <div class="btn-row">
-          <a class="btn btn-primary" href="/dashboard">Explore Dashboard →</a>
-          <a class="btn btn-ghost" href="#blindspot">Read the science</a>
+      <div class="hero-grid">
+        <div class="hero-text reveal in">
+          <div class="eyebrow">GROUND-TRUTH LIGHT POLLUTION MAPPING</div>
+          <h1>The satellite says your sky is dark. <em>It's wrong.</em></h1>
+          <p class="lede">Public light pollution maps rely on a sensor calibrated for old orange sodium lamps — not for modern LEDs. Duskmeter corrects that blind spot by combining satellite data with on-the-ground observations to calculate <b>the actual brightness</b> of your night sky.</p>
+          <div class="btn-row">
+            <a class="btn btn-primary" href="/dashboard">Explore Dashboard →</a>
+            <a class="btn btn-ghost" href="#blindspot">Read the science</a>
+          </div>
+        </div>
+
+        <div class="hero-globe reveal in">
+          <Globe />
         </div>
       </div>
 
-      <div class="chart-card reveal in">
+      <div class="chart-card reveal in" style="margin-top:60px;">
         <div class="chart-top">
           <div class="chart-title">Sky brightness index · 2011 baseline = 100</div>
           <div class="chart-legend">
@@ -559,6 +711,17 @@ footer{
         </div>
 
         <svg class="chart-svg" use:revealSvg viewBox="0 0 900 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Chart showing sky brightness rising 9.6 percent per year according to ground observations, versus about 2 percent per year according to satellite data, from 2011 to 2022.">
+          <defs>
+            <filter id="glow-led">
+              <feGaussianBlur stdDeviation="4" result="blur"/>
+              <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+            </filter>
+            <filter id="glow-sodium">
+              <feGaussianBlur stdDeviation="2" result="blur"/>
+              <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+            </filter>
+          </defs>
+
           <line class="gridline" x1="60" y1="360" x2="860" y2="360"></line>
           <line class="gridline" x1="60" y1="270" x2="860" y2="270"></line>
           <line class="gridline" x1="60" y1="180" x2="860" y2="180"></line>
@@ -567,16 +730,23 @@ footer{
           <path class="gap-fill" d="M60,360 L132.7,342.1 L205.5,322.6 L278.2,301.1 L350.9,277.6 L423.6,251.8 L496.4,223.6 L569.1,192.6 L641.8,158.6 L714.5,121.4 L787.3,80.4 L860,38
                   L860,314.7 L787.3,319.3 L714.5,323.7 L641.8,328.1 L569.1,332.3 L496.4,336.5 L423.6,340.6 L350.9,344.7 L278.2,348.6 L205.5,352.5 L132.7,356.3 L60,360 Z"></path>
 
-          <path class="line-sodium" pathLength="1" d="M60,360 L132.7,356.3 L205.5,352.5 L278.2,348.6 L350.9,344.7 L423.6,340.6 L496.4,336.5 L569.1,332.3 L641.8,328.1 L714.5,323.7 L787.3,319.3 L860,314.7"></path>
+          <path class="line-sodium" pathLength="1" d="M60,360 L132.7,356.3 L205.5,352.5 L278.2,348.6 L350.9,344.7 L423.6,340.6 L496.4,336.5 L569.1,332.3 L641.8,328.1 L714.5,323.7 L787.3,319.3 L860,314.7" filter="url(#glow-sodium)"></path>
 
-          <path class="line-led" pathLength="1" d="M60,360 L132.7,342.1 L205.5,322.6 L278.2,301.1 L350.9,277.6 L423.6,251.8 L496.4,223.6 L569.1,192.6 L641.8,158.6 L714.5,121.4 L787.3,80.4 L860,38"></path>
+          <path class="line-led" pathLength="1" d="M60,360 L132.7,342.1 L205.5,322.6 L278.2,301.1 L350.9,277.6 L423.6,251.8 L496.4,223.6 L569.1,192.6 L641.8,158.6 L714.5,121.4 L787.3,80.4 L860,38" filter="url(#glow-led)"></path>
 
-          <circle cx="860" cy="314.7" r="4" fill="#0a0e17" stroke="var(--sodium)" stroke-width="2"></circle>
-          <circle cx="860" cy="38" r="4.5" fill="#0a0e17" stroke="var(--led)" stroke-width="2.5"></circle>
+          <path class="chart-glow" d="M60,360 L132.7,342.1 L205.5,322.6 L278.2,301.1 L350.9,277.6 L423.6,251.8 L496.4,223.6 L569.1,192.6 L641.8,158.6 L714.5,121.4 L787.3,80.4 L860,38" fill="none" stroke="var(--led)" stroke-width="12" stroke-linecap="round" filter="url(#glow-led)"></path>
+
+          <circle cx="860" cy="314.7" r="4" fill="#0a0e17" stroke="var(--sodium)" stroke-width="2">
+            <animate attributeName="r" values="4;6;4" dur="3s" repeatCount="indefinite" begin="2s"/>
+          </circle>
+          <circle cx="860" cy="38" r="4.5" fill="#0a0e17" stroke="var(--led)" stroke-width="2.5">
+            <animate attributeName="r" values="4.5;7;4.5" dur="3s" repeatCount="indefinite" begin="2s"/>
+          </circle>
 
           <text class="chart-annot sodium-a" x="855" y="296" text-anchor="end">~2%/yr — satellite estimate</text>
           <text class="chart-annot led-a" x="560" y="150">9.6%/yr — ground truth</text>
           <text class="gap-label chart-annot" x="300" y="310" fill="var(--ink-dim)">THE GAP →</text>
+          <text class="gap-label chart-annot led-a" x="300" y="295" font-size="9">light the satellite misses</text>
 
           <text class="axis-text" x="60" y="382">2011</text>
           <text class="axis-text" x="278" y="382">2014</text>
@@ -590,6 +760,10 @@ footer{
           <span>Source: Kyba, Altıntaş, Walker &amp; Newhouse, <i>Science</i> (2023)</span>
         </div>
       </div>
+    </div>
+    <div class="globe-legend">
+      <span class="gl-legend-item"><span class="gl-swatch led-dot"></span>LED light <em>satellites miss</em></span>
+      <span class="gl-legend-item"><span class="gl-swatch sodium-dot"></span>Satellite-visible glow</span>
     </div>
   </section>
 
