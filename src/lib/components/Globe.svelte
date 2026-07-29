@@ -81,7 +81,6 @@
     const ctx = c.getContext("2d")!;
 
     const ocean = "#080c18";
-    const coast = "#1a2d4a";
 
     ctx.fillStyle = ocean;
     ctx.fillRect(0,0,w,h);
@@ -98,11 +97,11 @@
         ctx.lineTo(x, y);
       }
       ctx.closePath();
-      const r = 12+Math.floor(Math.sin(ring[0][0]*0.15)*2);
-      ctx.fillStyle = `rgb(${14+r},${24+r},${42+r})`;
+      const r = 16+Math.floor(Math.sin(ring[0][0]*0.15)*3);
+      ctx.fillStyle = `rgb(${20+r},${34+r},${54+r})`;
       ctx.fill();
-      ctx.strokeStyle = coast;
-      ctx.lineWidth = 0.8;
+      ctx.strokeStyle = "#2a4a6a";
+      ctx.lineWidth = 1.2;
       ctx.stroke();
     }
 
@@ -153,7 +152,7 @@
     renderer.setSize(w,h);
     renderer.setPixelRatio(Math.min(devicePixelRatio,2));
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.2;
+    renderer.toneMappingExposure = 1.6;
     container.appendChild(renderer.domElement);
 
     const cssRendererContainer = document.createElement("div");
@@ -207,7 +206,7 @@
       return m;
     };
 
-    const majorColor = 0x2a3d6a, minorColor = 0x1a2a48;
+    const majorColor = 0x4fb4e8, minorColor = 0x2a4a7a;
     for(let lat=-80;lat<=80;lat+=10){
       const pts = [];
       for(let lng=0;lng<=360;lng+=2){
@@ -215,7 +214,7 @@
         pts.push(new THREE.Vector3(x,y,z));
       }
       const isMajor = lat%30===0;
-      const m = lineMat(isMajor?majorColor:minorColor, isMajor?0.12:0.04);
+      const m = lineMat(isMajor?majorColor:minorColor, isMajor?0.2:0.08);
       scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),m));
     }
     for(let lng=0;lng<360;lng+=10){
@@ -225,7 +224,7 @@
         pts.push(new THREE.Vector3(x,y,z));
       }
       const isMajor = lng%30===0;
-      const m = lineMat(isMajor?majorColor:minorColor, isMajor?0.12:0.04);
+      const m = lineMat(isMajor?majorColor:minorColor, isMajor?0.2:0.08);
       scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),m));
     }
 
@@ -236,14 +235,16 @@
     }
     scene.add(new THREE.Line(
       new THREE.BufferGeometry().setFromPoints(equator),
-      new THREE.LineBasicMaterial({color:0x4fb4e8,transparent:true,opacity:0.15,depthWrite:false})
+      new THREE.LineBasicMaterial({color:0x6ec8f0,transparent:true,opacity:0.3,depthWrite:false})
     ));
 
     const orbitMat = (color:number,opacity:number)=>{
       return new THREE.MeshBasicMaterial({color,side:THREE.DoubleSide,transparent:true,opacity,depthWrite:false});
     };
-    const orbit1 = new THREE.Mesh(new THREE.RingGeometry(RADIUS*1.4,RADIUS*1.41,128), orbitMat(0x4fb4e8,0.03));
+    const orbit1 = new THREE.Mesh(new THREE.RingGeometry(RADIUS*1.5,RADIUS*1.52,128), orbitMat(0x4fb4e8,0.06));
     orbit1.rotation.x=Math.PI*0.55; orbit1.rotation.z=Math.PI*0.15; scene.add(orbit1);
+    const orbit2 = new THREE.Mesh(new THREE.RingGeometry(RADIUS*1.7,RADIUS*1.71,128), orbitMat(0x4fb4e8,0.04));
+    orbit2.rotation.x=Math.PI*0.3; orbit2.rotation.z=Math.PI*0.4; scene.add(orbit2);
 
     const corePos:number[]=[],coreCol:number[]=[],coreSize:number[]=[];
     for(const c of cities){
@@ -264,7 +265,7 @@
     coreGeo.setAttribute("color",new THREE.Float32BufferAttribute(coreCol,3));
     coreGeo.setAttribute("size",new THREE.Float32BufferAttribute(coreSize,1));
     const corePts = new THREE.Points(coreGeo, new THREE.PointsMaterial({
-      size:0.12,vertexColors:true,transparent:true,opacity:0.95,
+      size:0.18,vertexColors:true,transparent:true,opacity:1,
       blending:THREE.AdditiveBlending,depthWrite:false,sizeAttenuation:true,
       map: (()=>{const t=new THREE.CanvasTexture(makeDotCanvas());t.needsUpdate=true;return t;})()
     }));
@@ -291,7 +292,7 @@
     heatGeo.setAttribute("color",new THREE.Float32BufferAttribute(heatCol,3));
     heatGeo.setAttribute("size",new THREE.Float32BufferAttribute(heatSize,1));
     const heatPts = new THREE.Points(heatGeo, new THREE.PointsMaterial({
-      size:0.35,vertexColors:true,transparent:true,opacity:0.12,
+      size:0.5,vertexColors:true,transparent:true,opacity:0.2,
       blending:THREE.AdditiveBlending,depthWrite:false,sizeAttenuation:true,
       map: (()=>{const t=new THREE.CanvasTexture(makeGlowCanvas());t.needsUpdate=true;return t;})()
     }));
@@ -317,14 +318,14 @@
     satGeo.setAttribute("color",new THREE.Float32BufferAttribute(satCol,3));
     satGeo.setAttribute("size",new THREE.Float32BufferAttribute(satSize,1));
     scene.add(new THREE.Points(satGeo, new THREE.PointsMaterial({
-      size:0.2,vertexColors:true,transparent:true,opacity:0.08,
+      size:0.3,vertexColors:true,transparent:true,opacity:0.18,
       blending:THREE.AdditiveBlending,depthWrite:false,sizeAttenuation:true,      map: (()=>{const t=new THREE.CanvasTexture(makeGlowCanvas());t.needsUpdate=true;return t;})()
     })));
 
-    const shellMat = new THREE.MeshBasicMaterial({color:0x4fb4e8,transparent:true,opacity:0.02,side:THREE.BackSide,depthWrite:false});
+    const shellMat = new THREE.MeshBasicMaterial({color:0x4fb4e8,transparent:true,opacity:0.05,side:THREE.BackSide,depthWrite:false});
     scene.add(new THREE.Mesh(new THREE.SphereGeometry(RADIUS*1.04,48,48),shellMat));
-    const shell2 = new THREE.Mesh(new THREE.SphereGeometry(RADIUS*1.1,32,32),shellMat.clone());
-    shell2.material.opacity=0.008; scene.add(shell2);
+    const shell2 = new THREE.Mesh(new THREE.SphereGeometry(RADIUS*1.12,32,32),shellMat.clone());
+    shell2.material.opacity=0.02; scene.add(shell2);
 
     const labels:City[] = cities; // all 53 cities — occlusion hides far-side
     const labelObjects:any[] = [];
@@ -347,7 +348,8 @@
       requestAnimationFrame(animate);
       time+=0.01;
       controls.update();
-      orbit1.rotation.z+=0.0002;
+      orbit1.rotation.z+=0.0003;
+      orbit2.rotation.z-=0.0002;
       corePts.material.opacity=0.85+Math.sin(time*0.5)*0.15;
       shell2.material.opacity=0.005+Math.sin(time*0.3)*0.005;
       stars.rotation.y+=0.00008;

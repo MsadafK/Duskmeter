@@ -6,7 +6,7 @@
 
   let mobileOpen = $state(false);
   const links = [
-    { href: "/", label: "Dashboard", icon: Satellite },
+    { href: "/dashboard", label: "Dashboard", icon: Satellite },
     { href: "/global", label: "Global", icon: Globe },
     { href: "/methodology", label: "Methodology", icon: BookOpen },
   ];
@@ -38,9 +38,9 @@
     </nav>
     <div class="flex items-center gap-2 ml-auto">
       <div class="hidden sm:inline-flex items-center rounded-lg border border-border-main bg-bg p-0.5">
-        <button onclick={() => theme.set("light")} class="flex items-center gap-1 h-7 px-2.5 text-xs font-medium rounded-md transition-all duration-200 {$theme === 'light' ? 'bg-elevated text-text-main shadow-sm' : 'text-text-dim hover:text-text-main'}" aria-label="Light theme"><Sun size={13} /><span class="font-mono text-[10px]">LM</span></button>
-        <button onclick={() => theme.set("dark")} class="flex items-center gap-1 h-7 px-2.5 text-xs font-medium rounded-md transition-all duration-200 {$theme === 'dark' ? 'bg-elevated text-text-main shadow-sm' : 'text-text-dim hover:text-text-main'}" aria-label="Dark theme"><Moon size={13} /><span class="font-mono text-[10px]">DM</span></button>
-        <button onclick={() => theme.set("night-vision")} class="flex items-center gap-1 h-7 px-2.5 text-xs font-medium rounded-md transition-all duration-200 {$theme === 'night-vision' ? 'bg-elevated text-text-main shadow-sm' : 'text-text-dim hover:text-text-main'}" aria-label="Night vision"><Monitor size={13} /><span class="font-mono text-[10px]">NV</span></button>
+        <button onclick={() => theme.set("light")} class="flex items-center gap-1 h-7 px-2.5 text-xs font-medium rounded-md transition-all duration-200 {$theme === 'light' ? 'bg-elevated text-text-main shadow-sm' : 'text-text-dim hover:text-text-main'}" aria-label="Light theme"><Sun size={13} /><span class="font-mono text-[10px]"></span></button>
+        <button onclick={() => theme.set("dark")} class="flex items-center gap-1 h-7 px-2.5 text-xs font-medium rounded-md transition-all duration-200 {$theme === 'dark' ? 'bg-elevated text-text-main shadow-sm' : 'text-text-dim hover:text-text-main'}" aria-label="Dark theme"><Moon size={13} /><span class="font-mono text-[10px]"></span></button>
+        <button onclick={() => theme.set("night-vision")} class="flex items-center gap-1 h-7 px-2.5 text-xs font-medium rounded-md transition-all duration-200 {$theme === 'night-vision' ? 'bg-elevated text-text-main shadow-sm' : 'text-text-dim hover:text-text-main'}" aria-label="Night vision"><Monitor size={13} /><span class="font-mono text-[10px]"></span></button>
       </div>
       <button class="sm:hidden p-2 text-text-dim hover:text-text-main transition-colors" onclick={() => mobileOpen = !mobileOpen} aria-label="Toggle menu">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>

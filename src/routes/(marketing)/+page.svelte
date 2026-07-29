@@ -271,7 +271,7 @@ nav{
   padding-bottom:100%;
   max-width:520px;
   border-radius:50%;
-  background:radial-gradient(circle, rgba(79,180,232,0.06) 0%, transparent 65%);
+  background:radial-gradient(circle, rgba(79,180,232,0.15) 0%, rgba(232,149,46,0.04) 40%, transparent 70%);
   pointer-events:none;
   z-index:-1;
 }
