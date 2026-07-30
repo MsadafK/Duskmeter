@@ -19,6 +19,21 @@
   --nav-bg: rgba(10, 15, 26, 0.92);
   --overlay: rgba(0, 0, 0, 0.6);
   --panel-shadow: 0 4px 24px rgba(0, 0, 0, 0.4), 0 1px 3px rgba(0, 0, 0, 0.3);
+  /* Page-specific (marketing site) */
+  --page-bg: #0a0e17;
+  --page-panel: #121828;
+  --page-panel-2: #161d33;
+  --page-ink: #edf0f7;
+  --page-ink-dim: #8b93ab;
+  --page-ink-faint: #5b6480;
+  --page-line: #232b42;
+  --page-led: #fdc81e;
+  --page-led-soft: rgba(253,200,30,0.14);
+  --page-sodium: #4fb4e8;
+  --page-sodium-soft: rgba(79,180,232,0.14);
+  --page-alert: #e2503f;
+  --page-alert-soft: rgba(226,80,63,0.14);
+  --page-good: #5fcf9a;
 }
 
 [data-theme="light"] {
@@ -74,6 +89,20 @@
   --color-stable: var(--stable);
   --color-watch: var(--watch);
   --color-critical: var(--critical);
+  --color-page-bg: var(--page-bg);
+  --color-page-panel: var(--page-panel);
+  --color-page-panel-2: var(--page-panel-2);
+  --color-page-ink: var(--page-ink);
+  --color-page-ink-dim: var(--page-ink-dim);
+  --color-page-ink-faint: var(--page-ink-faint);
+  --color-page-line: var(--page-line);
+  --color-page-led: var(--page-led);
+  --color-page-led-soft: var(--page-led-soft);
+  --color-page-sodium: var(--page-sodium);
+  --color-page-sodium-soft: var(--page-sodium-soft);
+  --color-page-alert: var(--page-alert);
+  --color-page-alert-soft: var(--page-alert-soft);
+  --color-page-good: var(--page-good);
   --font-sans: "Inter", system-ui, -apple-system, sans-serif;
   --font-mono: "JetBrains Mono", "SF Mono", monospace;
   --font-display: "Space Grotesk", "Inter", system-ui, sans-serif;

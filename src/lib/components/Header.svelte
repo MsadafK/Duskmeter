@@ -3,6 +3,7 @@
   import { page } from "$app/stores";
   import { slide } from "svelte/transition";
   import { Satellite, Globe, BookOpen, Moon, Sun, Monitor } from "@lucide/svelte";
+  import Logo from "$lib/components/ui/logo.svelte";
 
   let mobileOpen = $state(false);
   const links = [
@@ -18,15 +19,14 @@
 
 <header class="sticky top-0 z-100" style="background:var(--nav-bg);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)">
   <div class="max-w-[1440px] mx-auto flex items-center gap-6 px-6 h-[60px]">
-    <a href="/" class="flex items-center gap-2.5 shrink-0 no-underline hover:no-underline group">
-      <div class="w-3 h-3 rounded-full bg-accent" style="box-shadow:0 0 10px var(--accent);animation:pulse-dot 3s ease-in-out infinite"></div>
-      <span class="text-xl font-bold tracking-tight text-accent no-underline" style="font-family:var(--font-display)">Duskmeter</span>
+    <a href="/" class="shrink-0 no-underline hover:no-underline">
+      <Logo dotColor="var(--accent)" glowColor="var(--accent-glow)" size="lg" class="!text-accent" />
     </a>
     <nav class="hidden sm:flex items-center gap-1 flex-1">
       {#each links as link}
         <a
           href={link.href}
-          class="flex items-center gap-1.5 px-3 h-8 text-sm font-medium rounded-lg transition-all duration-200 no-underline hover:no-underline relative {$page.url.pathname === link.href ? 'text-accent' : 'text-text-dim hover:text-text-main hover:bg-elevated'}"
+          class="flex items-center gap-1.5 px-3 h-8 text-sm font-medium rounded-lg transition-all duration-200 no-underline hover:no-underline relative {$page.url.pathname === link.href ? 'text-accent' : 'text-text-dim hover:text-white hover:-translate-y-px hover:bg-elevated'}"
         >
           <link.icon size={14} />
           {link.label}
@@ -51,13 +51,11 @@
   {#if mobileOpen}
     <nav transition:slide={{ duration: 200 }} class="sm:hidden p-3 border-t border-border-main flex flex-col gap-1 panel m-3 mt-0" style="box-shadow:var(--panel-shadow)">
       {#each links as link}
-        <a href={link.href} class="flex items-center gap-2 px-3 py-2.5 text-sm rounded-lg no-underline hover:no-underline transition-all duration-150 {$page.url.pathname === link.href ? 'text-accent bg-accent-glow' : 'text-text-dim hover:bg-elevated'}" onclick={() => mobileOpen = false}><link.icon size={14}/>{link.label}</a>
+        <a href={link.href} class="flex items-center gap-2 px-3 py-2.5 text-sm rounded-lg no-underline hover:no-underline transition-all duration-150 {$page.url.pathname === link.href ? 'text-accent bg-accent-glow' : 'text-text-dim hover:text-white hover:bg-elevated'}" onclick={() => mobileOpen = false}><link.icon size={14}/>{link.label}</a>
       {/each}
       <button onclick={() => { cycleTheme(); mobileOpen = false; }} class="flex items-center gap-2 px-3 py-2.5 text-sm text-text-dim rounded-lg hover:bg-elevated w-full text-left transition-colors">Theme: {$theme === "light" ? "Light" : $theme === "dark" ? "Dark" : "Night Vision"}</button>
     </nav>
   {/if}
 </header>
 
-<style>
-  .glow-line { height: 1px; background: linear-gradient(90deg, transparent, var(--accent-glow), var(--accent), var(--accent-glow), transparent); opacity: 0.35; }
-</style>
+

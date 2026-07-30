@@ -397,16 +397,4 @@
   onDestroy(()=>{ro?.disconnect();cleanup?.()});
 </script>
 
-<div bind:this={container} class="globe-container" role="img" aria-label="Interactive 3D Earth globe showing light pollution from cities worldwide"></div>
-
-<style>
-  .globe-container{
-    width:100%;
-    height:100%;
-    cursor:grab;
-    touch-action:none;
-    position:relative;
-    z-index:1;
-  }
-  .globe-container:active{cursor:grabbing}
-</style>
+<div bind:this={container} class="w-full h-full cursor-grab active:cursor-grabbing touch-none relative z-1" role="img" aria-label="Interactive 3D Earth globe showing light pollution from cities worldwide"></div>
