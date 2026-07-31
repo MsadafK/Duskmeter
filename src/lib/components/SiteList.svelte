@@ -35,8 +35,8 @@
         <div class="text-xs text-text-dim truncate">{site.region}</div>
       </div>
       <div class="flex flex-col items-end gap-1 shrink-0">
-        <span class="inline-flex items-center font-mono font-medium rounded-md text-xs leading-none px-1.5 py-0.5" style="background:{statusColor(site.status)}15;color:{statusColor(site.status)};border:1px solid {statusColor(site.status)}20">B{site.metrics.bortle_class_estimate}</span>
-        <span class="flex items-center gap-0.5 font-mono text-xs" style="color:{site.metrics.corrected_brightness_trend_pct_per_year > 0 ? 'var(--critical)' : 'var(--text-dim)'}"><TrendingUp size={10} />+{site.metrics.corrected_brightness_trend_pct_per_year}%</span>
+        <span class="inline-flex items-center font-mono font-medium rounded-md text-xs leading-none px-1.5 py-0.5" style="background:{statusColor(site.status)}15;color:{statusColor(site.status)};border:1px solid {statusColor(site.status)}20">B{site.bortle}</span>
+        <span class="flex items-center gap-0.5 font-mono text-xs" style="color:{site.correctedTrend > 0 ? 'var(--critical)' : 'var(--text-dim)'}"><TrendingUp size={10} />{site.correctedTrend > 0 ? '+' : ''}{site.correctedTrend}%</span>
       </div>
     </button>
   {:else}

@@ -1,8 +1,9 @@
 <script lang="ts">
   import { theme } from "$lib/stores/theme";
+  import { allAlerts } from "$lib/stores/sites";
   import { page } from "$app/stores";
   import { slide } from "svelte/transition";
-  import { Satellite, Globe, BookOpen, Moon, Sun, Monitor } from "@lucide/svelte";
+  import { Satellite, Globe, BookOpen, Bell, Moon, Sun, Monitor } from "@lucide/svelte";
   import Logo from "$lib/components/ui/logo.svelte";
 
   let mobileOpen = $state(false);
@@ -11,6 +12,7 @@
     { href: "/global", label: "Global", icon: Globe },
     { href: "/methodology", label: "Methodology", icon: BookOpen },
   ];
+  let alertCount = $derived($allAlerts.length);
 
   function cycleTheme() {
     theme.update(t => t === "light" ? "dark" : t === "dark" ? "night-vision" : "light");
@@ -23,18 +25,28 @@
       <Logo dotColor="var(--accent)" glowColor="var(--accent-glow)" size="lg" class="!text-accent" />
     </a>
     <nav class="hidden sm:flex items-center gap-1 flex-1">
-      {#each links as link}
-        <a
-          href={link.href}
-          class="flex items-center gap-1.5 px-3 h-8 text-sm font-medium rounded-lg transition-all duration-200 no-underline hover:no-underline relative {$page.url.pathname === link.href ? 'text-accent' : 'text-text-dim hover:text-white hover:-translate-y-px hover:bg-elevated'}"
-        >
-          <link.icon size={14} />
-          {link.label}
-          {#if $page.url.pathname === link.href}
+        {#each links as link}
+          <a
+            href={link.href}
+            class="flex items-center gap-1.5 px-3 h-8 text-sm font-medium rounded-lg transition-all duration-200 no-underline hover:no-underline relative {$page.url.pathname === link.href ? 'text-accent' : 'text-text-dim hover:text-white hover:-translate-y-px hover:bg-elevated'}"
+          >
+            <link.icon size={14} />
+            {link.label}
+            {#if $page.url.pathname === link.href}
+              <span class="absolute bottom-[-2px] left-2 right-2 h-[2px] rounded-full bg-accent animate-fade-in" style="box-shadow:0 0 6px var(--accent)"></span>
+            {/if}
+          </a>
+        {/each}
+        <a href="/alerts" class="flex items-center gap-1.5 px-3 h-8 text-sm font-medium rounded-lg transition-all duration-200 no-underline hover:no-underline relative {$page.url.pathname === '/alerts' ? 'text-accent' : 'text-text-dim hover:text-white hover:-translate-y-px hover:bg-elevated'}">
+          <Bell size={14} />
+          Alerts
+          {#if alertCount > 0}
+            <span class="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full text-[10px] font-bold font-mono leading-none" style="background:var(--critical);color:white">{$allAlerts.length}</span>
+          {/if}
+          {#if $page.url.pathname === '/alerts'}
             <span class="absolute bottom-[-2px] left-2 right-2 h-[2px] rounded-full bg-accent animate-fade-in" style="box-shadow:0 0 6px var(--accent)"></span>
           {/if}
         </a>
-      {/each}
     </nav>
     <div class="flex items-center gap-2 ml-auto">
       <div class="hidden sm:inline-flex items-center rounded-lg border border-border-main bg-bg p-0.5">
@@ -53,6 +65,7 @@
       {#each links as link}
         <a href={link.href} class="flex items-center gap-2 px-3 py-2.5 text-sm rounded-lg no-underline hover:no-underline transition-all duration-150 {$page.url.pathname === link.href ? 'text-accent bg-accent-glow' : 'text-text-dim hover:text-white hover:bg-elevated'}" onclick={() => mobileOpen = false}><link.icon size={14}/>{link.label}</a>
       {/each}
+      <a href="/alerts" class="flex items-center gap-2 px-3 py-2.5 text-sm rounded-lg no-underline hover:no-underline transition-all duration-150 {$page.url.pathname === '/alerts' ? 'text-accent bg-accent-glow' : 'text-text-dim hover:text-white hover:bg-elevated'}" onclick={() => mobileOpen = false}><Bell size={14}/>Alerts{$allAlerts.length > 0 ? ` (${$allAlerts.length})` : ''}</a>
       <button onclick={() => { cycleTheme(); mobileOpen = false; }} class="flex items-center gap-2 px-3 py-2.5 text-sm text-text-dim rounded-lg hover:bg-elevated w-full text-left transition-colors">Theme: {$theme === "light" ? "Light" : $theme === "dark" ? "Dark" : "Night Vision"}</button>
     </nav>
   {/if}

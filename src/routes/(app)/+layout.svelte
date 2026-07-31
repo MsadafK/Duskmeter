@@ -1,9 +1,16 @@
 <script lang="ts">
+  import { onMount } from "svelte";
   import "../../app.css";
   import Header from "$lib/components/Header.svelte";
   import { page } from "$app/stores";
   import { fade } from "svelte/transition";
+  import { fetchSites, fetchAlerts } from "$lib/stores/sites";
   let { children } = $props();
+
+  onMount(async () => {
+    await fetchSites();
+    fetchAlerts();
+  });
 </script>
 <svelte:head>
   <title>Duskmeter — Light Pollution Tracker</title>

@@ -1,9 +1,6 @@
 <script lang="ts">
-  import { filterType, filterRegion, searchQuery } from "$lib/stores/sites";
-  import { getRegions, getSiteTypes } from "$lib/data/mock";
+  import { filterType, filterRegion, searchQuery, regions, siteTypes } from "$lib/stores/sites";
   import { Search } from "@lucide/svelte";
-  let regions = $derived(getRegions());
-  let types = $derived(getSiteTypes());
   let q = $state("");
 </script>
 
@@ -16,11 +13,11 @@
   <div class="flex gap-2">
     <select value={$filterType} onchange={(e) => filterType.set(e.currentTarget.value)} class="select-field" aria-label="Filter by type">
       <option value="all">All types</option>
-      {#each types as t}<option value={t}>{t.replace("_", " ")}</option>{/each}
+      {#each $siteTypes as t}<option value={t}>{t.replace("_", " ")}</option>{/each}
     </select>
     <select value={$filterRegion} onchange={(e) => filterRegion.set(e.currentTarget.value)} class="select-field" aria-label="Filter by region">
       <option value="all">All regions</option>
-      {#each regions as r}<option value={r}>{r}</option>{/each}
+      {#each $regions as r}<option value={r}>{r}</option>{/each}
     </select>
   </div>
 </div>

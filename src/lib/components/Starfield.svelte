@@ -96,4 +96,4 @@
   });
 </script>
 
-<canvas bind:this={canvas} class="fixed inset-0 pointer-events-none z-0 opacity-35" style="background:radial-gradient(ellipse 70% 55% at 25% 20%, rgba(79,180,232,0.06) 0%, transparent 65%),radial-gradient(ellipse 50% 50% at 75% 80%, rgba(253,200,30,0.04) 0%, transparent 55%)" role="presentation"></canvas>
+<canvas bind:this={canvas} class="fixed inset-0 pointer-events-none z-0 opacity-35" style="background:radial-gradient(ellipse 70% 55% at 25% 20%, rgba(79,180,232,0.06) 0%, transparent 65%),radial-gradient(ellipse 50% 50% at 75% 80%, rgba(253,200,30,0.04) 0%, transparent 55%)" aria-hidden="true"></canvas>

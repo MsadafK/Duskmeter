@@ -1,7 +1,7 @@
 <script lang="ts">
   import { onMount } from "svelte";
-  import type { SiteWithData } from "$lib/data/types";
-  let { site, theme = "dark" }: { site: SiteWithData; theme?: string } = $props();
+  import type { SiteDetail, ChangePoint } from "$lib/stores/sites";
+  let { site, theme = "dark", changePoints = [] }: { site: SiteDetail; theme?: string; changePoints?: ChangePoint[] } = $props();
   let canvas: HTMLCanvasElement;
 
   function draw() {
@@ -20,8 +20,8 @@
       fillGrad: nv ? "rgba(200,60,60,0.15)" : "rgba(34,211,238,0.15)"
     };
     ctx.clearRect(0, 0, w, h);
-    const data = site.viirs_readings, years = data.map(d => d.year), viirsVals = data.map(d => d.avg_radiance), base = viirsVals[0];
-    const corrVals = data.map((_, i) => Math.round(base * (1 + site.metrics.corrected_brightness_trend_pct_per_year * i / 100) * 100) / 100);
+    const data = site.viirsReadings, years = data.map(d => d.year), viirsVals = data.map(d => d.avg_radiance), base = viirsVals[0];
+    const corrVals = data.map((_, i) => Math.round(base * (1 + site.correctedTrend * i / 100) * 100) / 100);
     const all = [...viirsVals, ...corrVals], min = Math.min(...all) * 0.8, max = Math.max(...all) * 1.2;
     const logMin = Math.log10(min), logMax = Math.log10(max);
     function yp(v: number) { return pad.top + ph - ((Math.log10(v) - logMin) / (logMax - logMin)) * ph; }
@@ -71,6 +71,23 @@
     ctx.beginPath();
     viirsVals.forEach((v, i) => { const x = xp(i), y = yp(v); i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y); });
     ctx.strokeStyle = cols.viirs; ctx.lineWidth = 1.5; ctx.setLineDash([5, 4]); ctx.stroke(); ctx.setLineDash([]);
+    // Change-point markers
+    if (changePoints.length > 0) {
+      changePoints.forEach((cp, ci) => {
+        const idx = years.indexOf(cp.year);
+        if (idx === -1) return;
+        const x = xp(idx);
+        ctx.strokeStyle = "rgba(251,191,36,0.6)";
+        ctx.lineWidth = 1.5;
+        ctx.setLineDash([3, 3]);
+        ctx.beginPath(); ctx.moveTo(x, pad.top); ctx.lineTo(x, pad.top + ph); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = "rgba(251,191,36,0.8)";
+        ctx.textAlign = "center"; ctx.textBaseline = "bottom";
+        ctx.font = "9px JetBrains Mono, monospace";
+        ctx.fillText("CP" + (ci + 1), x, pad.top - 1);
+      });
+    }
     // Corrected data points (diamonds)
     corrVals.forEach((v, i) => {
       const x = xp(i), y = yp(v);

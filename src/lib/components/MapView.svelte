@@ -1,7 +1,8 @@
 <script lang="ts">
   import { onMount, tick } from "svelte";
-  import { sites } from "$lib/data/mock";
-  import { selectedSiteId } from "$lib/stores/sites";
+  import { allSites, selectedSiteId } from "$lib/stores/sites";
+  import "leaflet/dist/leaflet.css";
+  import type { SiteSummary } from "$lib/stores/sites";
   let container: HTMLDivElement;
   let map: any = null;
   const c: Record<string,string> = { stable: "#34d399", watch: "#fbbf24", critical: "#f87171" };
@@ -11,7 +12,7 @@
     if (t === "dark_sky_park") return 10;
     return 8;
   }
-  function markerHtml(s: typeof sites[number]) {
+  function markerHtml(s: SiteSummary) {
     const d = sz(s.type);
     const ring = s.status === "critical"
       ? `<div style="position:absolute;inset:-8px;border-radius:50%;border:2px solid ${c.critical};animation:pulse-ring 2s ease-out infinite;pointer-events:none"></div>`
@@ -19,10 +20,11 @@
     return `<div style="position:relative;width:${d}px;height:${d}px">${ring}<div class="map-marker-dot" style="width:100%;height:100%;background:${c[s.status]||"#888"};border-radius:50%;border:2px solid rgba(255,255,255,0.85);box-shadow:0 2px 8px rgba(0,0,0,0.5)${s.status==="critical"?",0 0 12px rgba(248,113,113,0.6)":""};cursor:pointer"></div></div>`;
   }
 
+  let unsub: (() => void) | null = null;
+
   onMount(async () => {
     await tick();
     const L = await import("leaflet");
-    await import("leaflet/dist/leaflet.css");
 
     try {
       map = L.map(container, {
@@ -32,7 +34,6 @@
         attributionControl: true
       });
     } catch (e) {
-      console.error("Map init failed:", e);
       return;
     }
 
@@ -42,7 +43,8 @@
       maxZoom: 19
     }).addTo(map);
 
-    sites.forEach((s) => {
+    const currentSites = $allSites;
+    currentSites.forEach((s) => {
       const m = L.marker([s.lat, s.lon], {
         icon: L.divIcon({
           html: markerHtml(s),
@@ -54,13 +56,20 @@
       m.on("click", () => selectedSiteId.set(s.id));
     });
 
-    const u = selectedSiteId.subscribe((id) => {
-      if (!map || !id) return;
-      const s = sites.find(sx => sx.id === id);
-      if (s) map.flyTo([s.lat, s.lon], 6, { duration: 1 });
+    unsub = allSites.subscribe((list) => {
+      if (!map) return;
+      map.eachLayer((layer: any) => {
+        if (layer._icon || layer._divIcon) map.removeLayer(layer);
+      });
+      list.forEach((s) => {
+        const m = L.marker([s.lat, s.lon], {
+          icon: L.divIcon({ html: markerHtml(s), className: "", iconSize: [0, 0], iconAnchor: [0, 0] })
+        }).addTo(map);
+        m.on("click", () => selectedSiteId.set(s.id));
+      });
     });
 
-    return () => { u(); map?.remove(); };
+    return () => { unsub?.(); map?.remove(); };
   });
 </script>
 

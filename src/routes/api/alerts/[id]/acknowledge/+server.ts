@@ -1,0 +1,10 @@
+import { json } from "@sveltejs/kit";
+import { acknowledgeAlert } from "$lib/server/alerts";
+
+export function POST({ params }) {
+  const id = parseInt(params.id);
+  if (isNaN(id)) return json({ error: "Invalid id" }, { status: 400 });
+  const result = acknowledgeAlert(id);
+  if (!result) return json({ error: "Alert not found" }, { status: 404 });
+  return json(result);
+}
