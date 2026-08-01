@@ -4,6 +4,9 @@ import tailwindcss from '@tailwindcss/vite';
 import { defineConfig } from 'vite';
 
 export default defineConfig({
+	ssr: {
+		external: ['better-sqlite3']
+	},
 	plugins: [
 		tailwindcss(),
 		sveltekit({

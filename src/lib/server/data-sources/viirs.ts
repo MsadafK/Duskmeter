@@ -251,21 +251,29 @@ async function readPixel(tifPath: string, lat: number, lon: number): Promise<num
 }
 
 async function ensureDecompressed(filePath: string): Promise<string> {
-  const tifPath = filePath.replace(/\.gz$/i, "");
-  if (existsSync(tifPath)) {
-    try {
-      const [gzStat, tifStat] = await Promise.all([stat(filePath), stat(tifPath)]);
-      if (tifStat.mtimeMs >= gzStat.mtimeMs) return tifPath;
-    } catch {
-      // fall through and re-decompress
+  const isServerless = process.env.VERCEL === "1" || !!process.env.AWS_LAMBDA_FUNCTION_NAME;
+  const base = path.basename(filePath).replace(/\.gz$/i, "");
+  // The project dir is read-only on serverless — write temp output to /tmp.
+  const tifPath = isServerless ? path.join("/tmp", base) : filePath.replace(/\.gz$/i, "");
+
+  try {
+    if (existsSync(tifPath)) {
+      try {
+        const [gzStat, tifStat] = await Promise.all([stat(filePath), stat(tifPath)]);
+        if (tifStat.mtimeMs >= gzStat.mtimeMs) return tifPath;
+      } catch {
+        // fall through and re-decompress
+      }
     }
+    await pipeline(
+      createReadStream(filePath),
+      createGunzip(),
+      createWriteStream(tifPath)
+    );
+    return tifPath;
+  } catch (e: any) {
+    throw new Error(`decompress failed: ${e.message}`);
   }
-  await pipeline(
-    createReadStream(filePath),
-    createGunzip(),
-    createWriteStream(tifPath)
-  );
-  return tifPath;
 }
 
 export async function readViirsFromFiles(

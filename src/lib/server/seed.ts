@@ -25,9 +25,10 @@ export function getDefaultSites(): SeedSite[] {
   return defaultSites;
 }
 
-export function seedDatabase() {
-  const existing = db.prepare("SELECT COUNT(*) as count FROM sites").get() as { count: number };
-  if (existing.count > 0) return;
+export function seedDatabase(): boolean {
+  try {
+    const existing = db.prepare("SELECT COUNT(*) as count FROM sites").get() as { count: number };
+    if (existing.count > 0) return true;
 
   const insert = db.prepare(`
     INSERT OR IGNORE INTO sites (id, name, lat, lon, type, region)
@@ -109,4 +110,9 @@ export function seedDatabase() {
 
   transaction();
   console.log(`Seeded ${defaultSites.length} sites`);
+  return true;
+  } catch (e: any) {
+    console.error(`[seed] failed: ${e?.message ?? e}`);
+    return false;
+  }
 }

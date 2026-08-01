@@ -1,5 +1,14 @@
 import db from "./db";
 
+function safeParse(value: string | null | undefined): any {
+  if (!value) return null;
+  try {
+    return JSON.parse(value);
+  } catch {
+    return null;
+  }
+}
+
 export interface AlertRecord {
   id: number;
   siteId: string;
@@ -41,7 +50,7 @@ function alertToRecord(row: any): AlertRecord {
     alertType: row.alert_type,
     severity: row.severity,
     message: row.message,
-    details: row.details ? JSON.parse(row.details) : null,
+    details: safeParse(row.details),
     acknowledged: row.acknowledged === 1,
     resolvedAt: row.resolved_at,
   };

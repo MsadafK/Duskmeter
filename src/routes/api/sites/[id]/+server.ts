@@ -2,11 +2,21 @@ import { json } from "@sveltejs/kit";
 import db from "$lib/server/db";
 import { recalculateSite } from "$lib/server/recalculate";
 
-export function GET({ params }) {
-  const site = db.prepare("SELECT * FROM sites WHERE id = ?").get(params.id) as any;
-  if (!site) return json({ error: "Not found" }, { status: 404 });
+function safeParse(value: string | null | undefined): any {
+  if (!value) return null;
+  try {
+    return JSON.parse(value);
+  } catch {
+    return null;
+  }
+}
 
-  recalculateSite(params.id);
+export function GET({ params }) {
+  try {
+    const site = db.prepare("SELECT * FROM sites WHERE id = ?").get(params.id) as any;
+    if (!site) return json({ error: "Not found" }, { status: 404 });
+
+    recalculateSite(params.id);
 
   const viirs = db.prepare(
     "SELECT year, avg_radiance, sample_count FROM viirs_readings WHERE site_id = ? ORDER BY year"
@@ -53,20 +63,24 @@ export function GET({ params }) {
       dataQualityScore: assessment.data_quality_score,
       groundReportCount: assessment.ground_report_count,
       viirsYearCount: assessment.viirs_year_count,
-      anomalyFlags: assessment.anomaly_flags ? JSON.parse(assessment.anomaly_flags) : [],
+      anomalyFlags: assessment.anomaly_flags ? safeParse(assessment.anomaly_flags) : [],
       processingTimeMs: assessment.processing_time_ms,
       narrative: assessment.narrative ?? null,
       qualityFilteredCount: assessment.quality_filtered_count ?? null,
-      qualityReport: assessment.quality_report ? JSON.parse(assessment.quality_report) : null,
-      changePoints: assessment.change_points ? JSON.parse(assessment.change_points) : null,
+      qualityReport: assessment.quality_report ? safeParse(assessment.quality_report) : null,
+      changePoints: assessment.change_points ? safeParse(assessment.change_points) : null,
     } : null,
     alerts: alerts.map(a => ({
       id: a.id,
       alertType: a.alert_type,
       severity: a.severity,
       message: a.message,
-      details: a.details ? JSON.parse(a.details) : null,
+      details: a.details ? safeParse(a.details) : null,
       triggeredAt: a.triggered_at,
     })),
   });
+  } catch (e: any) {
+    console.error(`[api/sites/${params.id}] failed: ${e?.message ?? e}`);
+    return json({ error: "Internal error" }, { status: 500 });
+  }
 }

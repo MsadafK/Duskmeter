@@ -1,7 +1,8 @@
-import { readdir, readFile, writeFile, mkdir } from "fs/promises";
+import { readFile, writeFile, mkdir } from "fs/promises";
 import path from "path";
 
 const CACHE_DIR = path.join(process.cwd(), "data", "gan");
+const memoryCache = new Map<string, any[]>();
 
 export interface GroundObservation {
   date: string;
@@ -64,13 +65,16 @@ async function discoverDocumentIds(): Promise<Record<number, string>> {
 }
 
 async function downloadYear(year: number, documentId: string): Promise<number> {
-  await mkdir(CACHE_DIR, { recursive: true });
-  const cachePath = path.join(CACHE_DIR, `observations-${year}.json`);
+  const cacheKey = `observations-${year}`;
+  const cachePath = path.join(CACHE_DIR, cacheKey + ".json");
 
   try {
     const cached = await readFile(cachePath, "utf8");
     const parsed = JSON.parse(cached);
-    if (Array.isArray(parsed) && parsed.length > 0) return parsed.length;
+    if (Array.isArray(parsed) && parsed.length > 0) {
+      memoryCache.set(cacheKey, parsed);
+      return parsed.length;
+    }
   } catch {
     // no valid cache — download
   }
@@ -83,16 +87,32 @@ async function downloadYear(year: number, documentId: string): Promise<number> {
   if (!res.ok) throw new Error(`GaN ${year} download returned ${res.status}`);
 
   const data: any[] = await res.json();
-  await writeFile(cachePath, JSON.stringify(data));
+  memoryCache.set(cacheKey, data);
+
+  // Best-effort disk cache: never let a read-only fs fail the download.
+  try {
+    await mkdir(CACHE_DIR, { recursive: true });
+    await writeFile(cachePath, JSON.stringify(data));
+  } catch {
+    // in-memory cache still holds the data
+  }
   return data.length;
 }
 
 async function loadObservations(year: number): Promise<Array<any>> {
-  const cachePath = path.join(CACHE_DIR, `observations-${year}.json`);
+  const cacheKey = `observations-${year}`;
+  const mem = memoryCache.get(cacheKey);
+  if (mem) return mem;
+
+  const cachePath = path.join(CACHE_DIR, cacheKey + ".json");
   try {
     const raw = await readFile(cachePath, "utf8");
     const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed : [];
+    if (Array.isArray(parsed)) {
+      memoryCache.set(cacheKey, parsed);
+      return parsed;
+    }
+    return [];
   } catch {
     return [];
   }
