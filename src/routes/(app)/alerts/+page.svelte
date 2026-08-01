@@ -1,12 +1,19 @@
 <script lang="ts">
   import { allAlerts, acknowledgeAlert } from "$lib/stores/sites";
   import { Bell, AlertTriangle, CheckCircle } from "@lucide/svelte";
+  import { SvelteSet } from "svelte/reactivity";
 
-  let acking = $state<Set<number>>(new Set());
+  const acking = new SvelteSet<number>();
 
-  function ack(id: number) {
+  async function ack(id: number) {
+    if (acking.has(id)) return;
+
     acking.add(id);
-    acknowledgeAlert(id);
+    try {
+      await acknowledgeAlert(id);
+    } finally {
+      acking.delete(id);
+    }
   }
 </script>
 
@@ -37,9 +44,18 @@
             </div>
             <p class="text-sm text-text-main">{alert.message}</p>
           </div>
-          <button onclick={() => ack(alert.id)} class="shrink-0 inline-flex items-center gap-1 px-3 h-7 text-xs font-medium rounded-lg border border-border-main text-text-dim hover:text-text-main hover:bg-elevated transition-all duration-150">
-            <CheckCircle size={12} />
-            Acknowledge
+          <button
+            onclick={() => ack(alert.id)}
+            disabled={acking.has(alert.id)}
+            aria-busy={acking.has(alert.id)}
+            class="shrink-0 inline-flex min-w-28 items-center justify-center gap-1 px-3 h-7 text-xs font-medium rounded-lg border border-border-main text-text-dim hover:text-text-main hover:bg-elevated disabled:cursor-wait disabled:opacity-60 transition-all duration-150"
+          >
+            {#if acking.has(alert.id)}
+              Acknowledging...
+            {:else}
+              <CheckCircle size={12} />
+              Acknowledge
+            {/if}
           </button>
         </div>
       {/each}
