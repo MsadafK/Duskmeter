@@ -1,9 +1,9 @@
 <script lang="ts">
   import { theme } from "$lib/stores/theme";
-  import { allAlerts } from "$lib/stores/sites";
+  import { allAlerts, refreshData, refreshing } from "$lib/stores/sites";
   import { page } from "$app/stores";
   import { slide } from "svelte/transition";
-  import { Satellite, Globe, BookOpen, Bell, Moon, Sun, Monitor } from "@lucide/svelte";
+  import { Satellite, Globe, BookOpen, Bell, Moon, Sun, Monitor, RefreshCw } from "@lucide/svelte";
   import Logo from "$lib/components/ui/logo.svelte";
 
   let mobileOpen = $state(false);
@@ -16,6 +16,10 @@
 
   function cycleTheme() {
     theme.update(t => t === "light" ? "dark" : t === "dark" ? "night-vision" : "light");
+  }
+
+  async function onRefresh() {
+    await refreshData(true);
   }
 </script>
 
@@ -49,6 +53,15 @@
         </a>
     </nav>
     <div class="flex items-center gap-2 ml-auto">
+      <button
+        onclick={onRefresh}
+        class="flex items-center gap-1.5 h-7 px-2.5 text-xs font-medium rounded-lg text-text-dim hover:text-accent hover:bg-elevated transition-all duration-200"
+        aria-label="Refresh data"
+        title="Refresh data from satellite and ground sources"
+      >
+        <RefreshCw size={13} class={$refreshing ? "animate-spin" : ""} />
+        <span class="hidden md:inline">{$refreshing ? "Syncing…" : "Refresh"}</span>
+      </button>
       <div class="hidden sm:inline-flex items-center rounded-lg border border-border-main bg-bg p-0.5">
         <button onclick={() => theme.set("light")} class="flex items-center gap-1 h-7 px-2.5 text-xs font-medium rounded-md transition-all duration-200 {$theme === 'light' ? 'bg-elevated text-text-main shadow-sm' : 'text-text-dim hover:text-text-main'}" aria-label="Light theme"><Sun size={13} /><span class="font-mono text-[10px]"></span></button>
         <button onclick={() => theme.set("dark")} class="flex items-center gap-1 h-7 px-2.5 text-xs font-medium rounded-md transition-all duration-200 {$theme === 'dark' ? 'bg-elevated text-text-main shadow-sm' : 'text-text-dim hover:text-text-main'}" aria-label="Dark theme"><Moon size={13} /><span class="font-mono text-[10px]"></span></button>

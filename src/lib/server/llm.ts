@@ -124,7 +124,8 @@ export async function generateNarrative(
       return await callAnthropic(prompt, config.model, config.apiKey);
     }
     return null;
-  } catch {
+  } catch (e: any) {
+    console.error(`[llm] ${config.provider} call failed:`, e?.message ?? e);
     return null;
   }
 }

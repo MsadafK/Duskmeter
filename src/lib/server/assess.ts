@@ -72,7 +72,10 @@ export async function assessSite(siteId: string, runLlm: boolean = false): Promi
       crossingYear,
       viirs,
       filteredGround,
-    ).catch(() => null);
+    ).catch((e: any) => {
+      console.error(`[assess] LLM narrative failed for ${siteId}:`, e?.message ?? e);
+      return null;
+    });
     processingTimeMs += Date.now() - llmStart;
   }
 

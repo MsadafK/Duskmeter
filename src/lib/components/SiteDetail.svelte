@@ -4,9 +4,15 @@
   import TrendChart from "./TrendChart.svelte";
   import Badge from "$lib/components/ui/badge.svelte";
   import { fade, scale } from "svelte/transition";
-  import { X, AlertTriangle, Crosshair, Zap, Star, Activity, TrendingUp, Shield, BrainCircuit, Bell } from "@lucide/svelte";
+  import { X, AlertTriangle, Crosshair, Zap, Star, Activity, TrendingUp, Shield, BrainCircuit, Bell, Download } from "@lucide/svelte";
 
   function close() { selectedSiteId.set(null); }
+
+  function exportSite(format: "csv" | "json") {
+    const id = $selectedSiteId;
+    if (!id) return;
+    window.open(`/api/sites/${id}/export?format=${format}`, "_blank");
+  }
 
   function confStyle(c: string): string {
     if (c === "high") return "color:var(--stable)";
@@ -67,7 +73,13 @@
           </div>
           <span class="text-sm text-text-dim">{$selectedSite.region} &middot; {$selectedSite.type.replace("_"," ")}</span>
         </div>
-        <button onclick={close} class="inline-flex items-center justify-center h-9 w-9 rounded-lg text-text-dim hover:text-text-main hover:bg-elevated border border-transparent hover:border-border-main transition-all duration-200" aria-label="Close"><X size={18} /></button>
+        <div class="flex items-center gap-2">
+          <div class="flex items-center rounded-lg border border-border-main bg-elevated p-0.5" role="group" aria-label="Export site data">
+            <button onclick={() => exportSite("csv")} class="flex items-center gap-1 h-7 px-2 text-[11px] text-text-dim hover:text-text-main transition-colors" title="Export CSV"><Download size={12} /> CSV</button>
+            <button onclick={() => exportSite("json")} class="flex items-center gap-1 h-7 px-2 text-[11px] text-text-dim hover:text-text-main transition-colors" title="Export JSON"><Download size={12} /> JSON</button>
+          </div>
+          <button onclick={close} class="inline-flex items-center justify-center h-9 w-9 rounded-lg text-text-dim hover:text-text-main hover:bg-elevated border border-transparent hover:border-border-main transition-all duration-200" aria-label="Close"><X size={18} /></button>
+        </div>
       </div>
       <div class="grid grid-cols-3 gap-4 mb-6">
         <div class="rounded-xl border border-border-main bg-elevated p-4 text-center relative" style="border-top:2px solid var(--accent)">

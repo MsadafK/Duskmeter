@@ -88,6 +88,28 @@ export const selectedSiteAlerts = writable<SiteAlert[]>([]);
 export const allAlerts = writable<SiteAlert[]>([]);
 export const assessing = writable(false);
 export const loading = writable(true);
+export const refreshing = writable(false);
+export const errorMessage = writable<string | null>(null);
+export const syncInfo = writable<SyncInfo | null>(null);
+
+export interface SyncInfo {
+  synced: number;
+  total: number;
+  startedAt: string;
+  sources: string[];
+  errors: string[];
+}
+
+export function reportError(context: string, e: unknown, fallback?: string) {
+  const msg = e instanceof Error ? e.message : String(e);
+  const full = `${context}: ${msg}`;
+  console.error(`[duskmeter] ${full}`, e);
+  errorMessage.set(fallback ?? full);
+}
+
+export function clearError() {
+  errorMessage.set(null);
+}
 
 export const selectedSite = derived(
   [allSites, selectedSiteId],
@@ -122,7 +144,8 @@ export async function fetchSites() {
     if (!res.ok) throw new Error(`API returned ${res.status}`);
     const data = await res.json();
     allSites.set(data);
-  } catch {
+  } catch (e) {
+    reportError("Could not load site list", e, "API offline — showing cached preview data");
     const mock = buildSites();
     allSites.set(mock.map(s => ({
       id: s.id, name: s.name, lat: s.lat, lon: s.lon,
@@ -184,7 +207,8 @@ export async function fetchSiteDetail(id: string) {
     selectedSiteAssessment.set(mappedAssessment);
     selectedSiteAlerts.set(mappedAlerts);
     return mapped;
-  } catch {
+  } catch (e) {
+    reportError(`Could not load detail for site ${id}`, e, `Showing preview data for ${id}`);
     const mock = buildSites().find(s => s.id === id);
     if (mock) {
       selectedSiteData.set({
@@ -227,8 +251,8 @@ export async function assessSite(id: string, runLlm: boolean = false) {
       qualityReport: data.qualityReport ?? null,
       changePoints: data.changePoints ?? null,
     });
-  } catch {
-    // silently fail — assessment is ancillary
+  } catch (e) {
+    reportError(`Assessment failed for site ${id}`, e, `Assessment for ${id} failed`);
   }
   assessing.set(false);
 }
@@ -239,16 +263,51 @@ export async function fetchAlerts() {
     if (!res.ok) throw new Error(`API returned ${res.status}`);
     const data = await res.json();
     allAlerts.set(data);
-  } catch {}
+  } catch (e) {
+    reportError("Could not load alerts", e, "Alert list unavailable");
+  }
 }
 
 export async function acknowledgeAlert(id: number) {
   try {
     await fetch(`/api/alerts/${id}/acknowledge`, { method: "POST" });
     fetchAlerts();
-  } catch {}
+  } catch (e) {
+    reportError(`Could not acknowledge alert ${id}`, e, "Alert acknowledgment failed");
+  }
 }
 
+export async function refreshData(force: boolean = false) {
+  refreshing.set(true);
+  clearError();
+  const collectedErrors: string[] = [];
+  try {
+    const res = await fetch(`/api/sync${force ? "?force=true" : ""}`, { method: "POST" });
+    if (!res.ok) throw new Error(`API returned ${res.status}`);
+    const data = await res.json();
+    const sources = new Set<string>();
+    for (const r of data.results ?? []) {
+      sources.add(r.viirsSource ?? "unknown");
+      for (const e of r.errors ?? []) collectedErrors.push(`${r.name}: ${e}`);
+    }
+    syncInfo.set({
+      synced: data.synced ?? 0,
+      total: data.total ?? 0,
+      startedAt: data.startedAt,
+      sources: [...sources],
+      errors: collectedErrors,
+    });
+  } catch (e) {
+    reportError("Full refresh failed", e, "Background refresh failed");
+  }
+  try {
+    await fetch("/api/assess-all", { method: "POST" });
+  } catch (e) {
+    reportError("Bulk assessment failed", e, "Scheduled assessment failed");
+  }
+  await fetchSites();
+  refreshing.set(false);
+}
 export function getGlobalStats() {
   const list = get(allSites);
   const total = list.length || 1;

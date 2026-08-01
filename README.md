@@ -37,6 +37,26 @@ Development server runs at `http://localhost:5173`.
 | `npm run build` | Build for production |
 | `npm run preview` | Preview production build |
 | `npm run check` | Run Svelte type checking |
+| `npm run test` | Run unit tests (Vitest) |
+
+## Data sources & attribution
+
+Duskmeter relies on the following public datasets:
+
+- **EOG Nighttime Lights (VIIRS/DNB)** — Annual cloud-free composite night-time lights at
+  ~15 arc-second resolution, produced by the Earth Observation Group,
+  Payne Institute for Public Policy, Colorado School of Mines
+  (`eogdata.mines.edu`). VIIRS/DNB data are public domain. Placing your annual
+  `VNL_npp_{year}_global_vcmslcfg_v2_c*.average.dat.tif.gz` files in `data/viirs/`
+  enables real radiance-based trends; a deterministic synthetic fallback is used
+  for any year without a local file.
+- **Globe at Night** — Citizen-science measurements of naked-eye limiting magnitude
+  and sky quality (SQM). Data © Globe at Night, licensed under
+  [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), fetched and cached
+  locally in `data/gan/`. Attribution required per license terms.
+
+When distributing Duskmeter output, please credit the Earth Observation Group
+(VIIRS/DNB) and Globe at Night contributors (CC BY 4.0).
 
 ## Project structure
 

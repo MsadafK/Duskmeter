@@ -85,10 +85,24 @@ db.exec(`
     acknowledged INTEGER NOT NULL DEFAULT 0,
     resolved_at TEXT
   );
+
+  CREATE TABLE IF NOT EXISTS sync_state (
+    key TEXT PRIMARY KEY,
+    value TEXT
+  );
 `);
 
 addColumn("ai_assessments", "change_points", "TEXT");
 addColumn("ai_assessments", "quality_filtered_count", "INTEGER");
 addColumn("ai_assessments", "quality_report", "TEXT");
+
+export function getSyncState(key: string): string | null {
+  const row = db.prepare("SELECT value FROM sync_state WHERE key = ?").get(key) as any;
+  return row?.value ?? null;
+}
+
+export function setSyncState(key: string, value: string) {
+  db.prepare("INSERT OR REPLACE INTO sync_state (key, value) VALUES (?, ?)").run(key, value);
+}
 
 export default db;
