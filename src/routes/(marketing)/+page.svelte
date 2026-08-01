@@ -1,6 +1,6 @@
 <svelte:head>
   <title>Duskmeter — Corrected Sky Brightness Estimates</title>
-  <meta name="description" content="Fusing VIIRS satellite radiance with ground-truth sky brightness observations to produce corrected light pollution estimates for observatories, dark-sky parks, and researchers." />
+  <meta name="description" content="Duskmeter fuses VIIRS satellite radiance with ground-truth sky brightness observations from Globe at Night to produce corrected light pollution estimates for observatories, dark-sky parks, and researchers." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
@@ -17,6 +17,7 @@
   import StepCard from "$lib/components/ui/step-card.svelte";
   import AudienceCard from "$lib/components/ui/audience-card.svelte";
   import Badge from "$lib/components/ui/badge.svelte";
+  import Link from "$lib/components/ui/link.svelte";
 
   function revealSvg(node: Element) {
     const observer = new IntersectionObserver(
@@ -152,7 +153,9 @@
 
   <header class="fixed top-0 left-0 right-0 z-50" style="background:var(--page-bg);border-bottom:1px solid var(--page-line)">
     <nav class=" max-w-[1440px] mx-auto px-8 h-[60px] flex items-center justify-between">
-      <Logo />
+      <a href="/" class="shrink-0 no-underline hover:no-underline opacity-80 hover:opacity-100 transition-opacity duration-150">
+      <Logo dotColor="var(--accent)" glowColor="var(--accent-glow)" size="lg" class="!text-accent" />
+    </a>
       <div class="flex gap-8 text-[13.5px] text-[var(--page-ink-dim)] max-[860px]:hidden">
       <a href="#blindspot" class="nav-link no-underline hover:text-[var(--page-ink)] transition-colors duration-200 {activeSection === 'blindspot' ? 'active text-[var(--page-ink)]' : ''}">The Blind Spot</a>
       <a href="#gap" class="nav-link no-underline hover:text-[var(--page-ink)] transition-colors duration-200 {activeSection === 'gap' ? 'active text-[var(--page-ink)]' : ''}">The Gap</a>
@@ -160,12 +163,12 @@
       <a href="#who" class="nav-link no-underline hover:text-[var(--page-ink)] transition-colors duration-200 {activeSection === 'who' ? 'active text-[var(--page-ink)]' : ''}">Who It's For</a>
       <a href="#alerts" class="nav-link no-underline hover:text-[var(--page-ink)] transition-colors duration-200 {activeSection === 'alerts' ? 'active text-[var(--page-ink)]' : ''}">Alerts</a>
       </div>
-      <Button variant="cta" href="/dashboard">Open Dashboard</Button>
+      <Button variant="cta" class="hover:!text-black" href="/dashboard">Open Dashboard</Button>
     </nav>
   </header>
 
   <main>
-    <section class="pt-[140px] pb-[100px] relative overflow-hidden">
+    <section class="pt-[120px] pb-[100px] relative overflow-hidden">
       <!-- Scientific ambient effects - positioned to avoid content -->
       <div class="absolute inset-0 pointer-events-none">
         <!-- Subtle grid pattern - very faint -->
@@ -200,9 +203,9 @@
         <div class="absolute bottom-16 right-16 font-mono text-[9px] text-[var(--page-ink-faint)] opacity-40 tracking-wider">λ 500-900nm</div>
       </div>
       
-      <div class="max-w-[1440px] mx-auto px-8 relative z-1">
+      <div class="max-w-[90%] mx-auto px-8 relative z-1">
         <div class="flex justify-center items-center gap-[60px] max-[1000px]:flex-col max-[1000px]:gap-10">
-          <div class="w-full max-w-[480px] max-[1000px]:max-w-full">
+          <div class="w-full max-w-[580px] max-[1000px]:max-w-full">
             <ScrollReveal>
               <div class="font-mono text-[11.5px] tracking-[0.16em] uppercase text-[var(--page-sodium)] mb-[24px]">
                 VIIRS · GLOBE AT NIGHT · SQM
@@ -211,7 +214,7 @@
                 Reconciling satellite data with ground-truth sky brightness
               </h1>
               <p class="text-[16px] text-[var(--page-ink-dim)] max-w-[560px] mb-[40px] leading-[1.7]">
-                The VIIRS Day/Night Band — the sensor behind every public light pollution map — is calibrated for sodium lamp wavelengths. As LEDs replace sodium worldwide, satellite-only estimates systematically underreport sky brightness. Duskmeter fuses VIIRS data with citizen-science observations to produce corrected, site-by-site estimates.
+                The VIIRS Day/Night Band is the sensor behind every public light pollution map in use today. It was calibrated for the warm amber wavelengths of sodium streetlamps. As white and blue-rich LEDs replace sodium lighting across the world, satellite-only estimates systematically underreport how bright the night sky has become. Duskmeter fuses VIIRS data with citizen-science observations to produce corrected, site-by-site brightness estimates.
               </p>
               <div class="flex gap-4 flex-wrap">
                 <Button variant="primary" href="/dashboard">View Dashboard</Button>
@@ -271,10 +274,10 @@
                 <animate attributeName="r" values="4;6;4" dur="3s" repeatCount="indefinite" begin="2s"/>
               </circle>
 
-              <text x="855" y="296" text-anchor="end" font-family="var(--font-mono)" font-size="11px" fill="var(--page-sodium)">~2%/yr — VIIRS estimate</text>
-              <text x="460" y="150" font-family="var(--font-mono)" font-size="11px" fill="var(--page-led)">9.6%/yr — ground truth</text>
-              <text class="gap-label" x="380" y="310" font-family="var(--font-mono)" font-size="11px" fill="var(--page-ink-dim)">THE DIVERGENCE →</text>
-              <text class="gap-label" x="380" y="295" font-family="var(--font-mono)" font-size="9px" fill="var(--page-led)">blue light the sensor does not register</text>
+              <text x="855" y="296" text-anchor="end" font-family="var(--font-mono)" font-size="11px" fill="var(--page-sodium)">~2%/yr (VIIRS estimate)</text>
+              <text x="460" y="150" font-family="var(--font-mono)" font-size="11px" fill="var(--page-led)">9.6%/yr (ground truth)</text>
+              <text class="gap-label" x="380" y="310" font-family="var(--font-mono)" font-size="11px" fill="var(--page-ink-dim)">THE DIVERGENCE</text>
+              <text class="gap-label" x="380" y="295" font-family="var(--font-mono)" font-size="9px" fill="var(--page-led)">Blue light the sensor does not register</text>
 
               <text x="60" y="382" font-family="var(--font-mono)" font-size="11px" fill="var(--page-ink-faint)">2011</text>
               <text x="278" y="382" font-family="var(--font-mono)" font-size="11px" fill="var(--page-ink-faint)">2014</text>
@@ -292,25 +295,25 @@
       </div>
 
       <div class="absolute bottom-6 right-8 z-10 flex flex-col items-end gap-[5px] pointer-events-none" style="text-shadow:0 1px 4px rgba(0,0,0,0.9)">
-        <span class="flex items-center gap-2 font-mono text-[9.5px] text-[var(--page-ink-faint)] leading-none tracking-[0.03em]"><span class="w-[6px] h-[6px] rounded-full shrink-0 order-1" style="background:rgb(220,40,10);box-shadow:0 0 6px rgb(220,40,10)"></span>Bortle 9 — severely polluted</span>
-        <span class="flex items-center gap-2 font-mono text-[9.5px] text-[var(--page-ink-faint)] leading-none tracking-[0.03em]"><span class="w-[6px] h-[6px] rounded-full shrink-0 order-1" style="background:rgb(200,130,25);box-shadow:0 0 5px rgb(200,130,25)"></span>Bortle 7 — suburban glow</span>
-        <span class="flex items-center gap-2 font-mono text-[9.5px] text-[var(--page-ink-faint)] leading-none tracking-[0.03em]"><span class="w-[6px] h-[6px] rounded-full shrink-0 order-1" style="background:rgb(25,120,150);box-shadow:0 0 4px rgb(25,120,150)"></span>Bortle 3 — rural sky</span>
-        <span class="flex items-center gap-2 font-mono text-[9.5px] text-[var(--page-ink-faint)] leading-none tracking-[0.03em]"><span class="w-[6px] h-[6px] rounded-full shrink-0 order-1" style="background:rgb(8,40,80);box-shadow:0 0 4px rgb(8,40,80)"></span>Bortle 1 — pristine dark</span>
+        <span class="flex items-center gap-2 font-mono text-[9.5px] text-[var(--page-ink-faint)] leading-none tracking-[0.03em]"><span class="w-[6px] h-[6px] rounded-full shrink-0 order-1" style="background:rgb(220,40,10);box-shadow:0 0 6px rgb(220,40,10)"></span>Bortle 9: severely polluted</span>
+        <span class="flex items-center gap-2 font-mono text-[9.5px] text-[var(--page-ink-faint)] leading-none tracking-[0.03em]"><span class="w-[6px] h-[6px] rounded-full shrink-0 order-1" style="background:rgb(200,130,25);box-shadow:0 0 5px rgb(200,130,25)"></span>Bortle 7: suburban glow</span>
+        <span class="flex items-center gap-2 font-mono text-[9.5px] text-[var(--page-ink-faint)] leading-none tracking-[0.03em]"><span class="w-[6px] h-[6px] rounded-full shrink-0 order-1" style="background:rgb(25,120,150);box-shadow:0 0 4px rgb(25,120,150)"></span>Bortle 3: rural sky</span>
+        <span class="flex items-center gap-2 font-mono text-[9.5px] text-[var(--page-ink-faint)] leading-none tracking-[0.03em]"><span class="w-[6px] h-[6px] rounded-full shrink-0 order-1" style="background:rgb(8,40,80);box-shadow:0 0 4px rgb(8,40,80)"></span>Bortle 1: pristine dark</span>
       </div>
     </section>
 
-    <section id="blindspot" class="py-[100px] border-t border-[var(--page-line)] max-[860px]:py-[70px]">
+    <section id="blindspot" class="py-[100px] border-t border-[var(--page-line)] max-[860px]:py-[70px] px-[5%]">
       <div class=" max-w-[1440px] mx-auto px-8">
         <SectionHeading label="THE BLIND SPOT">
-          <h2 class="font-sans font-semibold text-[clamp(26px,3vw,40px)] leading-[1.2]">VIIRS was designed to see light — not this light.</h2>
+          <h2 class="font-sans font-semibold text-[clamp(26px,3vw,40px)] leading-[1.2]">VIIRS was designed to see light, but not this light.</h2>
         </SectionHeading>
 
         <div class="grid grid-cols-2 gap-16 items-start max-[860px]:grid-cols-1 max-[860px]:gap-9">
           <ScrollReveal>
             <div class="text-[15px] text-[var(--page-ink-dim)] space-y-[18px] leading-[1.75]">
-              <p>The VIIRS Day/Night Band — the sensor behind nearly every light pollution map in circulation, including NOAA's — reads brightness most reliably between approximately <span class="font-medium text-[var(--page-ink)]">500 and 900 nanometers</span>.</p>
-              <p>Old high-pressure sodium streetlights emit almost all of their output at 589nm, well inside that window. The satellite sees them clearly. But the white, blue-rich LEDs that have replaced sodium across most of the world push a large share of their output <span class="font-medium text-[var(--page-ink)]">below 500nm</span> — largely outside what the sensor registers at all.</p>
-              <p>Blue light scatters through the atmosphere far more efficiently than sodium's amber output. The wavelength doing the most to brighten the sky is the one the satellite is worst at measuring.</p>
+              <p>The VIIRS Day/Night Band is the sensor behind nearly every light pollution map in circulation, including the ones published by NOAA. It reads brightness most reliably between approximately <span class="font-medium text-[var(--page-ink)]">500 and 900 nanometers</span>.</p>
+              <p>Old high-pressure sodium streetlights emit almost all of their output at 589nm, well inside that detection window. The satellite sees them clearly. However, the white and blue-rich LEDs that have replaced sodium across most of the world push a large share of their output <span class="font-medium text-[var(--page-ink)]">below 500nm</span>, which falls largely outside what the sensor registers at all.</p>
+              <p>Blue light scatters through the atmosphere far more efficiently than the amber glow of sodium ever did. The wavelength doing the most to brighten the sky is the one the satellite is worst at measuring.</p>
             </div>
           </ScrollReveal>
 
@@ -332,7 +335,7 @@
                 <span>700nm</span>
               </div>
               <div class="mt-6 pt-5 border-t border-[var(--page-line)] font-mono text-[11px] text-[var(--page-ink-faint)] leading-[1.7]">
-                VIIRS SENSITIVITY WINDOW ≈ 500–900NM. Shaded region extends into near-infrared but stops short of LED blue emission.
+                VIIRS SENSITIVITY WINDOW: approximately 500 to 900nm. The shaded region extends into near-infrared but stops short of LED blue emission.
               </div>
             </div>
           </ScrollReveal>
@@ -340,7 +343,7 @@
       </div>
     </section>
 
-    <section id="gap" class="py-[100px] border-t border-[var(--page-line)] max-[860px]:py-[70px]">
+    <section id="gap" class="py-[100px] border-t border-[var(--page-line)] max-[860px]:py-[70px] px-[5%]">
       <div class=" max-w-[1440px] mx-auto px-8">
         <SectionHeading label="THE GAP, MEASURED" accent="var(--page-sodium)">
           <h2 class="font-sans font-semibold text-[clamp(26px,3vw,40px)] leading-[1.2]">9.6% per year, not 2%.</h2>
@@ -348,31 +351,31 @@
 
         <ScrollReveal>
           <div class="grid grid-cols-2 gap-px bg-[var(--page-line)] border border-[var(--page-line)] rounded-[4px] overflow-hidden mb-[40px] max-[860px]:grid-cols-1">
-            <StatBlock value="9.6%" label="Ground-truth trend" sublabel="per year, 2011–2022 · Kyba et al., 2023" color="var(--page-led)" />
-            <StatBlock value="~2%" label="Satellite-only trend" sublabel="per year, same period · prior remote-sensing estimates" color="var(--page-sodium)" />
+            <StatBlock value="9.6%" label="Ground-truth trend" sublabel="Per year from 2011 to 2022, as measured by Kyba et al. (2023)" color="var(--page-led)" />
+            <StatBlock value="~2%" label="Satellite-only trend" sublabel="Per year over the same period, from prior remote-sensing estimates" color="var(--page-sodium)" />
           </div>
         </ScrollReveal>
 
         <ScrollReveal>
-          <p class="text-[15px] text-[var(--page-ink-dim)] max-w-[640px] leading-[1.75]">In 2023, Kyba and colleagues analyzed more than 51,000 citizen-scientist star counts collected worldwide from 2011–2022. The results, published in <i>Science</i>, describe a <span class="font-medium text-[var(--page-ink)]">9.6% annual increase in sky brightness</span> — nearly five times the roughly 2% growth that satellite-only estimates had shown for the same period.</p>
+          <p class="text-[15px] text-[var(--page-ink-dim)] max-w-[640px] leading-[1.75]">In 2023, Kyba and colleagues analyzed more than 51,000 citizen-scientist star counts collected worldwide between 2011 and 2022. The results, published in <i>Science</i>, describe a <span class="font-medium text-[var(--page-ink)]">9.6% annual increase in sky brightness</span>. That is nearly five times the roughly 2% growth that satellite-only estimates had shown for the same period.</p>
         </ScrollReveal>
         <ScrollReveal>
-          <p class="text-[15px] text-[var(--page-ink-dim)] max-w-[640px] leading-[1.75] mt-4">At that rate, a child who could count 250 stars at birth would see fewer than 100, from the same location, by age 18. That distance between what the satellite reports and what people actually lose is what Duskmeter exists to close — site by site.</p>
+          <p class="text-[15px] text-[var(--page-ink-dim)] max-w-[640px] leading-[1.75] mt-4">At that rate, a child who could count 250 stars on the night they were born would see fewer than 100 from the same location by their eighteenth birthday. The distance between what the satellite reports and what people actually observe is the gap that Duskmeter exists to close, one site at a time.</p>
         </ScrollReveal>
 
         <ScrollReveal>
           <div class="font-mono text-[11px] text-[var(--page-ink-faint)] mt-7" style="line-height:1.8">
-            Kyba, C.C.M., Altıntaş, Y.Ö., Walker, C.E. &amp; Newhouse, M. (2023). <i>Science</i> 379, 265–268. DOI: 10.1126/science.abq7781
+            Kyba, C.C.M., Altıntaş, Y.Ö., Walker, C.E. &amp; Newhouse, M. (2023). <i>Science</i> 379, 265 to 268. DOI: 10.1126/science.abq7781
           </div>
         </ScrollReveal>
       </div>
     </section>
 
-    <section id="how" class="py-[100px] border-t border-[var(--page-line)] max-[860px]:py-[70px]">
+    <section id="how" class="py-[100px] border-t border-[var(--page-line)] max-[860px]:py-[70px] px-[5%]">
       <div class=" max-w-[1440px] mx-auto px-8">
         <SectionHeading label="HOW IT WORKS">
           <h2 class="font-sans font-semibold text-[clamp(26px,3vw,40px)] leading-[1.2] mb-5">Two inputs. One corrected estimate.</h2>
-          <p class="text-[15px] text-[var(--page-ink-dim)] max-w-[560px]">Duskmeter does not replace either data source — it holds both against each other, per site, and refuses to let them quietly disagree.</p>
+          <p class="text-[15px] text-[var(--page-ink-dim)] max-w-[560px]">Duskmeter does not replace either data source. It holds both against each other for every tracked site and flags any disagreement between them.</p>
         </SectionHeading>
 
         <ScrollReveal>
@@ -412,26 +415,26 @@
           <ScrollReveal>
             <StepCard number="01" dotColor="var(--page-led)" glow="var(--page-led)">
               <h3 class="font-sans font-semibold text-[16px] mb-[10px]">Track satellite radiance</h3>
-              <p class="text-[14px] text-[var(--page-ink-dim)]">The same VIIRS baseline everyone already uses, logged per site over time — the record currently taken at face value.</p>
+              <p class="text-[14px] text-[var(--page-ink-dim)]">The same VIIRS baseline that every other light pollution map uses, logged per site over time. This is the record that is currently taken at face value by researchers and policymakers.</p>
             </StepCard>
           </ScrollReveal>
           <ScrollReveal>
             <StepCard number="02" dotColor="var(--page-sodium)" glow="var(--page-sodium)">
               <h3 class="font-sans font-semibold text-[16px] mb-[10px]">Track ground-truth reports</h3>
-              <p class="text-[14px] text-[var(--page-ink-dim)]">Sky quality meter readings, citizen star counts, and steward logs, tied to the same sites over the same time window.</p>
+              <p class="text-[14px] text-[var(--page-ink-dim)]">Sky quality meter readings, citizen star counts from Globe at Night, and dark-sky park steward logs. All tied to the same sites and the same time window as the satellite data.</p>
             </StepCard>
           </ScrollReveal>
           <ScrollReveal>
             <StepCard number="03" dotColor="var(--page-led)" glow="var(--page-led)">
               <h3 class="font-sans font-semibold text-[16px] mb-[10px]">Fuse into a corrected estimate</h3>
-              <p class="text-[14px] text-[var(--page-ink-dim)]">Where the two disagree, the tool weights toward ground truth as it accumulates, flags the divergence, and alerts sites nearing thresholds.</p>
+              <p class="text-[14px] text-[var(--page-ink-dim)]">Where the two data sources disagree, the tool weights toward ground truth as more observations accumulate. It flags the divergence and alerts sites that are approaching a meaningful brightness threshold.</p>
             </StepCard>
           </ScrollReveal>
         </div>
       </div>
     </section>
 
-    <section id="who" class="py-[100px] border-t border-[var(--page-line)] max-[860px]:py-[70px]">
+    <section id="who" class="py-[100px] border-t border-[var(--page-line)] max-[860px]:py-[70px] px-[5%]">
       <div class=" max-w-[1440px] mx-auto px-8">
         <SectionHeading label="WHO IT'S FOR">
           <h2 class="font-sans font-semibold text-[clamp(26px,3vw,40px)] leading-[1.2]">Built for people who already know the satellite has a blind spot.</h2>
@@ -441,33 +444,33 @@
           <div class="grid grid-cols-3 gap-px bg-[var(--page-line)] border border-[var(--page-line)] rounded-[4px] overflow-hidden max-[860px]:grid-cols-1">
             <AudienceCard letter="A" color="var(--page-led)" softColor="var(--page-led-soft)">
               <h3 class="text-[16px] font-semibold mb-3">Astronomers &amp; observatories</h3>
-              <p class="text-[14px] text-[var(--page-ink-dim)]">Corrected sky brightness at your own site, so you can distinguish ambient skyglow from weather in your data quality reports.</p>
+              <p class="text-[14px] text-[var(--page-ink-dim)]">See corrected sky brightness at your own site over time, so you can distinguish ambient skyglow from weather when reviewing your data quality reports.</p>
             </AudienceCard>
             <AudienceCard letter="D" color="var(--page-sodium)" softColor="var(--page-sodium-soft)">
               <h3 class="text-[16px] font-semibold mb-3">Dark-sky park stewards</h3>
-              <p class="text-[14px] text-[var(--page-ink-dim)]">Defensible, ground-truthed brightness trends for certification and re-certification, without manually correcting satellite numbers.</p>
+              <p class="text-[14px] text-[var(--page-ink-dim)]">Defensible, ground-truthed brightness trends for certification and recertification applications, without having to manually correct satellite numbers yourself.</p>
             </AudienceCard>
             <AudienceCard letter="R" color="var(--page-led)" softColor="var(--page-led-soft)">
               <h3 class="text-[16px] font-semibold mb-3">Researchers</h3>
-              <p class="text-[14px] text-[var(--page-ink-dim)]">Skip manual caveating of VIIRS data against a citizen-science cross-reference — every site carries both data sources.</p>
+              <p class="text-[14px] text-[var(--page-ink-dim)]">Skip the manual step of caveating VIIRS data against a citizen-science cross-reference. Every site in Duskmeter already carries both data sources side by side.</p>
             </AudienceCard>
           </div>
         </ScrollReveal>
       </div>
     </section>
 
-    <section id="alerts" class="py-[100px] border-t border-[var(--page-line)] max-[860px]:py-[70px]">
+    <section id="alerts" class="py-[100px] border-t border-[var(--page-line)] max-[860px]:py-[70px] px-[5%]">
       <div class=" max-w-[1440px] mx-auto px-8">
         <SectionHeading label="MONITORING" accent="var(--page-sodium)">
           <h2 class="font-sans font-semibold text-[clamp(26px,3vw,40px)] leading-[1.2] mb-5">Detect threshold crossings before they happen.</h2>
-          <p class="text-[15px] text-[var(--page-ink-dim)] max-w-[560px]">Every tracked site carries a live status. When the corrected trend approaches a meaningful brightness threshold, the system alerts you before the next satellite pass — not after.</p>
+          <p class="text-[15px] text-[var(--page-ink-dim)] max-w-[560px]">Every tracked site carries a live status. When the corrected trend approaches a meaningful brightness threshold, the system alerts you before the threshold is crossed, not after the next satellite pass.</p>
         </SectionHeading>
 
         <ScrollReveal>
           <div class="flex flex-col gap-3 mt-12">
             <div class="bg-[var(--page-panel)] border border-[var(--page-line)] rounded-[4px] px-[28px] py-[22px] grid grid-cols-[1.4fr_0.9fr_1fr_1.2fr_auto] items-center gap-6 transition-colors duration-200 hover:border-[var(--page-ink-faint)] max-[860px]:grid-cols-2 max-[860px]:gap-x-6 max-[860px]:gap-y-[14px]">
               <div>
-                <div class="font-semibold text-[15px] mb-1">Site 014 — Alpine Ridge Observatory</div>
+                <div class="font-semibold text-[15px] mb-1">Site 014: Alpine Ridge Observatory</div>
                 <div class="font-mono text-[11.5px] text-[var(--page-ink-faint)]">39.4°N · elev. 2,340 m</div>
               </div>
               <div><div class="font-mono text-[10.5px] text-[var(--page-ink-faint)] uppercase tracking-[0.05em] mb-1">Satellite trend</div><div class="font-mono text-[14px] text-[var(--page-sodium)]">+1.8%/yr</div></div>
@@ -480,7 +483,7 @@
 
             <div class="bg-[var(--page-panel)] border border-[var(--page-line)] rounded-[4px] px-[28px] py-[22px] grid grid-cols-[1.4fr_0.9fr_1fr_1.2fr_auto] items-center gap-6 transition-colors duration-200 hover:border-[var(--page-ink-faint)] max-[860px]:grid-cols-2 max-[860px]:gap-x-6 max-[860px]:gap-y-[14px]">
               <div>
-                <div class="font-semibold text-[15px] mb-1">Site 027 — Cinder Hollow Dark-Sky Park</div>
+                <div class="font-semibold text-[15px] mb-1">Site 027: Cinder Hollow Dark-Sky Park</div>
                 <div class="font-mono text-[11.5px] text-[var(--page-ink-faint)]">41.1°N · certified 2019</div>
               </div>
               <div><div class="font-mono text-[10.5px] text-[var(--page-ink-faint)] uppercase tracking-[0.05em] mb-1">Satellite trend</div><div class="font-mono text-[14px] text-[var(--page-sodium)]">+2.1%/yr</div></div>
@@ -493,7 +496,7 @@
 
             <div class="bg-[var(--page-panel)] border border-[var(--page-line)] rounded-[4px] px-[28px] py-[22px] grid grid-cols-[1.4fr_0.9fr_1fr_1.2fr_auto] items-center gap-6 transition-colors duration-200 hover:border-[var(--page-ink-faint)] max-[860px]:grid-cols-2 max-[860px]:gap-x-6 max-[860px]:gap-y-[14px]">
               <div>
-                <div class="font-semibold text-[15px] mb-1">Site 041 — Mesa Verde Research Station</div>
+                <div class="font-semibold text-[15px] mb-1">Site 041: Mesa Verde Research Station</div>
                 <div class="font-mono text-[11.5px] text-[var(--page-ink-faint)]">37.2°N · long-baseline</div>
               </div>
               <div><div class="font-mono text-[10.5px] text-[var(--page-ink-faint)] uppercase tracking-[0.05em] mb-1">Satellite trend</div><div class="font-mono text-[14px] text-[var(--page-sodium)]">+1.4%/yr</div></div>
@@ -511,7 +514,7 @@
     <section class="py-[120px] pb-[80px] border-t border-[var(--page-line)]">
       <div class=" max-w-[1440px] mx-auto px-8 text-center">
         <h2 class="font-sans font-semibold text-[clamp(28px,4vw,48px)] max-w-[680px] mx-auto mb-6 leading-[1.15]"><ScrollReveal>The divergence is not closing on its own.</ScrollReveal></h2>
-        <ScrollReveal><p class="text-[15px] text-[var(--page-ink-dim)] max-w-[480px] mx-auto mb-11 leading-[1.7]">Duskmeter is in active development. Register to receive launch notifications — no marketing, only release notes.</p></ScrollReveal>
+        <ScrollReveal><p class="text-[15px] text-[var(--page-ink-dim)] max-w-[480px] mx-auto mb-11 leading-[1.7]">Duskmeter is in active development. Register to receive launch notifications. No marketing emails, only release notes.</p></ScrollReveal>
         <ScrollReveal>
           <form class="flex justify-center gap-[10px] flex-wrap mb-[18px]" onsubmit={handleSubmit}>
             <input type="email" required placeholder="you@observatory.org" aria-label="Email address" class="bg-[var(--page-panel)] border border-[var(--page-line)] text-[var(--page-ink)] font-sans text-[14px] px-[20px] py-[14px] w-[300px] max-w-[70vw] outline-none transition-colors duration-200 hover:border-[var(--page-ink-faint)] focus:outline-2 focus:outline-[var(--page-led)] focus:outline-offset-2 focus:border-[var(--page-led)]" />
@@ -535,7 +538,7 @@
           <a href="https://github.com/thelinuxguy-ssh/duskmeter" class="no-underline hover:text-[var(--page-ink)] transition-colors duration-200" target="_blank" rel="noopener">GitHub</a>
         </div>
       </div>
-      <div class="font-mono text-[10.5px] text-[var(--page-ink-faint)] mt-6 leading-[1.8]">By TheLinuxGuy · Data: EOG VIIRS/DNB &amp; Globe at Night (CC BY 4.0)</div>
+      <div class="font-mono text-[10.5px] text-[var(--page-ink-faint)] mt-6 leading-[1.8]">By <Link href="https://github.com/thelinuxguy-ssh" class="!text-white" external>TheLinuxGuy</Link>. Data sources: EOG VIIRS/DNB and Globe at Night (CC BY 4.0).</div>
     </div>
   </footer>
 </div>

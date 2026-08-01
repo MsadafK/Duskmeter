@@ -39,12 +39,12 @@
   let scoreColor = $derived((v: number) => v > 0.6 ? "var(--stable)" : v > 0.3 ? "var(--watch)" : "var(--critical)");
   let trendColor = $derived((v: number) => v > 5 ? "var(--critical)" : v > 2 ? "var(--watch)" : "var(--stable)");
   let flagLabel = $derived((f: string) => ({
-    satellite_ground_disagreement: "Satellite & ground data disagree",
-    diverging_trends: "Trends moving in opposite directions",
-    extreme_trend: "Extreme rate of change detected",
-    no_ground_data: "No ground truth reports available",
-    no_viirs_data: "No satellite data available",
-    insufficient_data: "Insufficient data for assessment",
+    satellite_ground_disagreement: "Satellite and ground data disagree significantly",
+    diverging_trends: "Satellite and ground-truth trends are moving in opposite directions",
+    extreme_trend: "Extreme rate of brightness change detected",
+    no_ground_data: "No ground-truth observations available for this site",
+    no_viirs_data: "No satellite radiance data available for this site",
+    insufficient_data: "Insufficient data to produce a reliable assessment",
   }[f] ?? f));
 
   let changePoints = $derived($selectedSiteAssessment?.changePoints?.changePoints ?? []);
@@ -95,17 +95,17 @@
         <div class="rounded-xl border border-border-main bg-elevated p-4 text-center relative" style="border-top:2px solid var(--accent)">
           <span class="block text-xs font-medium text-text-dim uppercase tracking-wider mb-1.5 flex items-center justify-center gap-1"><Star size={13}/> Limiting</span>
           <span class="block text-2xl font-bold font-mono text-text-main">{latestLimitingMag?.toFixed(1) ?? '—'}</span>
-          <span class="block text-xs text-text-faint mt-1">Naked-eye mag</span>
+          <span class="block text-xs text-text-faint mt-1">Limiting magnitude</span>
         </div>
         <div class="rounded-xl border border-border-main bg-elevated p-4 text-center">
           <span class="block text-xs font-medium text-text-dim uppercase tracking-wider mb-1.5 flex items-center justify-center gap-1"><Activity size={13}/> VIIRS</span>
           <span class="block text-2xl font-bold font-mono text-text-dim">+{$selectedSite.viirsTrend}%</span>
-          <span class="block text-xs text-text-faint mt-1">/yr (satellite)</span>
+          <span class="block text-xs text-text-faint mt-1">per year (satellite)</span>
         </div>
         <div class="rounded-xl border border-accent/30 bg-accent-glow p-4 text-center relative" style="border-top:2px solid var(--accent)">
           <span class="block text-xs font-medium uppercase tracking-wider mb-1.5 flex items-center justify-center gap-1 text-accent"><TrendingUp size={13}/> Corrected</span>
           <span class="block text-2xl font-bold font-mono text-accent">+{$selectedSite.correctedTrend}%</span>
-          <span class="block text-xs text-text-faint mt-1">/yr (fused)</span>
+          <span class="block text-xs text-text-faint mt-1">per year (corrected)</span>
         </div>
         <div class="rounded-xl border border-border-main bg-elevated p-4 text-center">
           <span class="block text-xs font-medium text-text-dim uppercase tracking-wider mb-1.5 flex items-center justify-center gap-1"><Shield size={13}/> Confidence</span>
@@ -116,7 +116,7 @@
       {#if $selectedSite.crossingYear}
         <div class="flex items-center gap-3 rounded-xl px-4 py-3 mb-5 text-sm font-medium border-l-4" style="background:rgba(251,191,36,0.08);border-color:var(--watch);color:var(--watch)">
           <AlertTriangle size={16} class="shrink-0" />
-          <span>Projected to cross next Bortle threshold by <strong class="font-mono">{$selectedSite.crossingYear}</strong></span>
+          <span>At the current rate, this site is projected to cross into the next Bortle class by <strong class="font-mono">{$selectedSite.crossingYear}</strong>.</span>
         </div>
       {/if}
       {#if $selectedSiteAlerts.length > 0}
@@ -131,10 +131,10 @@
       {/if}
       <div>
         <div class="flex items-center gap-3 mb-3">
-          <span class="text-sm font-medium" style="font-family:var(--font-display)">Brightness Over Time</span>
+          <span class="text-sm font-medium" style="font-family:var(--font-display)">Brightness Trend Over Time</span>
           <div class="h-px flex-1 glow-line"></div>
         </div>
-        <p class="text-xs text-text-dim mb-4">The gap between lines = blue-light pollution the satellite misses.</p>
+        <p class="text-xs text-text-dim mb-4">The vertical gap between the two trend lines represents the blue-light pollution that the satellite sensor does not register.</p>
         {#if $selectedSiteData}
           <TrendChart site={$selectedSiteData} theme={$theme} changePoints={changePoints}/>
         {/if}
@@ -151,7 +151,7 @@
           </div>
           <div class="grid grid-cols-3 gap-3 mb-3">
             <div class="rounded-lg border border-border-main bg-elevated p-3 text-center">
-              <span class="block text-[10px] font-medium text-text-faint uppercase tracking-wider mb-1">Posterior Trend</span>
+              <span class="block text-[10px] font-medium text-text-faint uppercase tracking-wider mb-1">Estimated Trend</span>
               <span class="block text-lg font-bold font-mono" style="color:{trendColor($selectedSiteAssessment.posteriorMean)}">{$selectedSiteAssessment.posteriorMean > 0 ? '+' : ''}{$selectedSiteAssessment.posteriorMean}%</span>
               <span class="block text-[10px] text-text-faint">&plusmn;{$selectedSiteAssessment.posteriorStd}%/yr</span>
             </div>
@@ -163,12 +163,12 @@
             <div class="rounded-lg border border-border-main bg-elevated p-3 text-center">
               <span class="block text-[10px] font-medium text-text-faint uppercase tracking-wider mb-1">Agreement</span>
               <span class="block text-lg font-bold font-mono" style="color:{scoreColor($selectedSiteAssessment.agreementScore)}">{$selectedSiteAssessment.agreementScore}</span>
-              <span class="block text-[10px] text-text-faint">satellite &harr; ground</span>
+              <span class="block text-[10px] text-text-faint">Satellite vs. ground</span>
             </div>
             <div class="rounded-lg border border-border-main bg-elevated p-3 text-center">
               <span class="block text-[10px] font-medium text-text-faint uppercase tracking-wider mb-1">Data Quality</span>
               <span class="block text-lg font-bold font-mono" style="color:{scoreColor($selectedSiteAssessment.dataQualityScore)}">{$selectedSiteAssessment.dataQualityScore}</span>
-              <span class="block text-[10px] text-text-faint">0&ndash;1 scale</span>
+              <span class="block text-[10px] text-text-faint">0 to 1 scale</span>
             </div>
             <div class="rounded-lg border border-border-main bg-elevated p-3 text-center">
               <span class="block text-[10px] font-medium text-text-faint uppercase tracking-wider mb-1">Ground Reports</span>
@@ -221,7 +221,7 @@
             </div>
           {:else}
             <div class="mt-4 flex items-center justify-between rounded-xl border border-border-main bg-elevated p-3">
-              <span class="text-xs text-text-dim">No LLM narrative. Run with <code class="font-mono text-text-faint">?llm=true</code></span>
+              <span class="text-xs text-text-dim">No narrative assessment available. Append <code class="font-mono text-text-faint">?llm=true</code> to generate one.</span>
               <button onclick={() => assessSite($selectedSiteData!.id, true)} class="text-[11px] px-3 py-1 rounded-md bg-accent-glow text-accent hover:bg-accent/20 transition-colors">Generate</button>
             </div>
           {/if}
