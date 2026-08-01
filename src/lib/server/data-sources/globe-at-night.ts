@@ -27,11 +27,11 @@ const DOCUMENT_IDS: Record<number, string> = {
 
 const YEARS = [2025, 2024, 2023, 2022];
 
-function cloudToPct(value: string): number | null {
+export function cloudToPct(value: string): number | null {
   const v = (value || "").toLowerCase().trim();
   if (!v) return null;
-  if (v.includes("clear")) return 0;
   if (v.includes("mostly clear")) return 15;
+  if (v.includes("clear")) return 0;
   if (v.includes("partly")) return 35;
   if (v.includes("mostly cloudy")) return 65;
   if (v.includes("cloudy") || v.includes("overcast")) return 85;
