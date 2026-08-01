@@ -17,11 +17,14 @@
       animate:flip={{ duration: 300 }}
       transition:slide={{ duration: 200 }}
       onclick={() => selectedSiteId.set(site.id)}
-      class="w-full flex items-center gap-3 pl-3 pr-4 py-3 rounded-xl text-left transition-all duration-150 border cursor-pointer relative overflow-hidden {$selectedSiteId === site.id ? 'bg-elevated border-border-main' : 'bg-transparent border-transparent hover:bg-elevated hover:border-border-main'} focus-visible:outline-2 focus-visible:outline-accent"
+      class="group w-full flex items-center gap-3 pl-3 pr-4 py-3 rounded-xl text-left transition-all duration-150 border cursor-pointer relative overflow-hidden {$selectedSiteId === site.id ? 'bg-elevated border-border-main' : 'bg-transparent border-transparent hover:bg-elevated hover:border-border-main'} focus-visible:outline-2 focus-visible:outline-accent"
       role="option" aria-selected={$selectedSiteId === site.id}
       style="{$selectedSiteId === site.id ? `box-shadow:inset 3px 0 0 0 ${statusColor(site.status)}` : ''}"
     >
-      <div class="absolute left-0 top-2 bottom-2 w-0.5 rounded-full transition-opacity duration-200 opacity-0 group-hover:opacity-50" style="background:{statusColor(site.status)};opacity:{$selectedSiteId === site.id ? 0.5 : 0}"></div>
+      <div
+        class="absolute left-0 top-2 bottom-2 w-0.5 rounded-full transition-opacity duration-200 {$selectedSiteId === site.id ? 'opacity-50' : 'opacity-0 group-hover:opacity-50'}"
+        style="background:{statusColor(site.status)}"
+      ></div>
       <div class="flex flex-col items-center gap-1.5 shrink-0">
         <span class="status-dot status-dot-{site.status}"></span>
           {#if site.type === "observatory"}<Telescope size={11} class="text-text-faint" />
