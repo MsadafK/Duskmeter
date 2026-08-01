@@ -29,7 +29,7 @@
 {/snippet}
 
 {#if href}
-  <a {href} class="no-underline hover:no-underline block">{@render content()}</a>
+  <a {href} class="no-underline hover:no-underline block opacity-80 hover:opacity-100 transition-opacity duration-150">{@render content()}</a>
 {:else}
   {@render content()}
 {/if}

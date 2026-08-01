@@ -75,10 +75,6 @@
 
 <div class="relative z-0 w-full h-full">
   <div class="absolute inset-0 overflow-hidden"><div bind:this={container} class="w-full h-full"></div></div>
-  <div class="absolute top-3 left-3 w-7 h-7" style="border-top:2px solid var(--accent);border-left:2px solid var(--accent);opacity:0.6;pointer-events:none"></div>
-  <div class="absolute top-3 right-3 w-7 h-7" style="border-top:2px solid var(--accent);border-right:2px solid var(--accent);opacity:0.6;pointer-events:none"></div>
-  <div class="absolute bottom-3 left-3 w-7 h-7" style="border-bottom:2px solid var(--accent);border-left:2px solid var(--accent);opacity:0.6;pointer-events:none"></div>
-  <div class="absolute bottom-3 right-3 w-7 h-7" style="border-bottom:2px solid var(--accent);border-right:2px solid var(--accent);opacity:0.6;pointer-events:none"></div>
 </div>
 
 <style>

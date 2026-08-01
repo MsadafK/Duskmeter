@@ -58,7 +58,7 @@
 <!-- svelte-ignore a11y_click_events_have_key_events a11y_no_noninteractive_element_interactions -->
   <div
     transition:fade={{ duration: 150 }}
-    class="fixed inset-0 z-200" style="background:var(--overlay)" onclick={close} role="presentation"
+    class="fixed inset-0 z-200 cursor-pointer" style="background:var(--overlay)" onclick={close} role="presentation"
   ></div>
   <div class="fixed inset-0 z-201 flex items-center justify-center p-4 pointer-events-none">
     <!-- svelte-ignore a11y_click_events_have_key_events a11y_no_noninteractive_element_interactions -->
