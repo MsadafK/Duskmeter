@@ -72,7 +72,7 @@
       </button>
     </div>
   </div>
-  <div class="glow-line"></div>
+  <div class="glow-line absolute inset-x-0 bottom-0"></div>
   {#if mobileOpen}
     <nav transition:slide={{ duration: 200 }} class="sm:hidden p-3 border-t border-border-main flex flex-col gap-1 panel m-3 mt-0" style="box-shadow:var(--panel-shadow)">
       {#each links as link}
