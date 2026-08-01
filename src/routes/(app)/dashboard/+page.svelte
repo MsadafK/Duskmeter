@@ -5,7 +5,7 @@
   import SiteDetail from "$lib/components/SiteDetail.svelte";
   import { MousePointer2, Download } from "@lucide/svelte";
 </script>
-<div class="flex h-[calc(100vh-56px)] overflow-hidden">
+<div class="flex h-[calc(100vh-60px)] overflow-hidden">
   <aside class="w-[340px] min-w-[300px] flex flex-col border-r border-border-main bg-surface">
     <FilterBar /><SiteList />
     <div class="py-3 px-4 border-t border-border-main flex items-center justify-between gap-2">

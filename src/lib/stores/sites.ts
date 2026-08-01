@@ -270,8 +270,9 @@ export async function fetchAlerts() {
 
 export async function acknowledgeAlert(id: number) {
   try {
-    await fetch(`/api/alerts/${id}/acknowledge`, { method: "POST" });
-    fetchAlerts();
+    const res = await fetch(`/api/alerts/${id}/acknowledge`, { method: "POST" });
+    if (!res.ok) throw new Error(`API returned ${res.status}`);
+    await fetchAlerts();
   } catch (e) {
     reportError(`Could not acknowledge alert ${id}`, e, "Alert acknowledgment failed");
   }
