@@ -4,11 +4,11 @@
   let stats = $derived(getGlobalStats());
 </script>
 
-<svelte:head><title>Global Summary — Duskmeter</title></svelte:head>
+<svelte:head><title>Global Overview — Duskmeter</title></svelte:head>
 <div class="p-6">
   <div class="mb-8">
-    <h1 class="text-2xl font-semibold" style="font-family:var(--font-sans)">Global Summary</h1>
-    <p class="text-sm text-text-dim mt-1.5">{stats.total} tracked sites</p>
+    <h1 class="text-2xl font-semibold" style="font-family:var(--font-sans)">Global Overview</h1>
+    <p class="text-sm text-text-dim mt-1.5">All {stats.total} currently tracked sites worldwide</p>
   </div>
 
   <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4 mb-10 stagger-enter">
@@ -30,17 +30,17 @@
     <div class="border border-border-main bg-surface p-5 text-center hover:bg-elevated transition-colors duration-150" style="border-top:2px solid var(--accent)">
       <TrendingUp size={18} class="mx-auto mb-2 text-accent"/>
       <span class="block text-2xl font-bold font-mono text-accent">{stats.avgTrend}%</span>
-      <span class="block text-[11px] text-text-faint uppercase tracking-[0.06em] mt-1">Avg Trend/yr</span>
+      <span class="block text-[11px] text-text-faint uppercase tracking-[0.06em] mt-1">Average Trend</span>
     </div>
     <div class="border border-border-main bg-surface p-5 text-center hover:bg-elevated transition-colors duration-150">
       <Crosshair size={18} class="mx-auto mb-2 text-text-dim"/>
       <span class="block text-2xl font-bold font-mono">{stats.avgBortle}</span>
-      <span class="block text-[11px] text-text-faint uppercase tracking-[0.06em] mt-1">Avg Bortle</span>
+      <span class="block text-[11px] text-text-faint uppercase tracking-[0.06em] mt-1">Average Bortle</span>
     </div>
     <div class="border border-border-main bg-surface p-5 text-center hover:bg-elevated transition-colors duration-150">
       <Calendar size={18} class="mx-auto mb-2 text-text-dim"/>
       <span class="block text-2xl font-bold font-mono">{stats.avgCrossing ?? "—"}</span>
-      <span class="block text-[11px] text-text-faint uppercase tracking-[0.06em] mt-1">Avg Crossing</span>
+      <span class="block text-[11px] text-text-faint uppercase tracking-[0.06em] mt-1">Avg. Crossing Year</span>
     </div>
   </div>
 
