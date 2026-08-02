@@ -3,6 +3,7 @@ import { createReadStream, createWriteStream, existsSync } from "fs";
 import { createGunzip } from "zlib";
 import { pipeline } from "stream/promises";
 import path from "path";
+import db from "$lib/server/db";
 
 const DATA_DIR = path.join(process.cwd(), "data", "viirs");
 
@@ -88,72 +89,158 @@ async function readTypeValue(
   readU32: (b: Buffer, o: number) => number,
   readF64: (b: Buffer, o: number) => number
 ): Promise<number[]> {
+  return readTypeValueCore(fd, type, count, valueField, littleEndian, readU16, readU32, undefined, readF64, 4);
+}
+
+async function readTypeValueBig(
+  fd: any,
+  type: number,
+  count: number,
+  valueField: Buffer,
+  rawValue: number,
+  littleEndian: boolean,
+  readU16: (b: Buffer, o: number) => number,
+  readU32: (b: Buffer, o: number) => number,
+  readU64: (b: Buffer, o: number) => number,
+  readF64: (b: Buffer, o: number) => number
+): Promise<number[]> {
+  return readTypeValueCore(fd, type, count, valueField, littleEndian, readU16, readU32, readU64, readF64, 8, rawValue);
+}
+
+async function readTypeValueCore(
+  fd: any,
+  type: number,
+  count: number,
+  valueField: Buffer,
+  littleEndian: boolean,
+  readU16: (b: Buffer, o: number) => number,
+  readU32: (b: Buffer, o: number) => number,
+  readU64: ((b: Buffer, o: number) => number) | undefined,
+  readF64: (b: Buffer, o: number) => number,
+  inlineSize: number,
+  rawValue?: number
+): Promise<number[]> {
   const typeSize = (t: number): number =>
-    t === 1 || t === 2 ? 1 : t === 3 ? 2 : t === 4 ? 4 : t === 12 ? 8 : 0;
+    t === 1 || t === 2 ? 1 : t === 3 ? 2 : t === 4 || t === 13 ? 4 : t === 12 ? 8 : t === 16 ? 8 : 0;
 
   const size = typeSize(type);
+  const totalBytes = size * count;
   const values: number[] = [];
 
-  if (size * count <= 4) {
+  if (totalBytes <= inlineSize) {
     for (let j = 0; j < count; j++) {
       if (type === 1) values.push(valueField[j]);
       else if (type === 3) values.push(readU16(valueField, j * 2));
-      else if (type === 4) values.push(readU32(valueField, j * 4));
+      else if (type === 4 || type === 13) values.push(readU32(valueField, j * 4));
+      else if (type === 16 && readU64) values.push(readU64(valueField, j * 8));
       else if (type === 12) values.push(readF64(valueField, j * 8));
       else values.push(0);
     }
     return values;
   }
 
-  const offset = littleEndian
-    ? valueField.readUInt32LE(0)
-    : valueField.readUInt32BE(0);
-  const buf = Buffer.alloc(size * count);
+  const offset = inlineSize === 8 && rawValue != null
+    ? rawValue
+    : (littleEndian ? valueField.readUInt32LE(0) : valueField.readUInt32BE(0));
+
+  if (offset < 0 || !Number.isSafeInteger(offset)) {
+    throw new Error(`Invalid TIFF tag offset: ${offset}`);
+  }
+
+  const buf = Buffer.alloc(totalBytes);
   await fd.read(buf, 0, buf.length, offset);
   for (let j = 0; j < count; j++) {
     if (type === 1) values.push(buf[j]);
     else if (type === 3) values.push(readU16(buf, j * 2));
-    else if (type === 4) values.push(readU32(buf, j * 4));
+    else if (type === 4 || type === 13) values.push(readU32(buf, j * 4));
+    else if (type === 16 && readU64) values.push(readU64(buf, j * 8));
     else if (type === 12) values.push(readF64(buf, j * 8));
     else values.push(0);
   }
   return values;
 }
 
-async function parseTiffMeta(tifPath: string): Promise<TiffMeta> {
+export async function parseTiffMeta(tifPath: string): Promise<TiffMeta> {
   const fd = await open(tifPath, "r");
   try {
-    const header = Buffer.alloc(8);
-    await fd.read(header, 0, 8, 0);
+    const header = Buffer.alloc(16);
+    await fd.read(header, 0, 16, 0);
 
     let littleEndian: boolean;
     if (header[0] === 0x49 && header[1] === 0x49) littleEndian = true;
     else if (header[0] === 0x4d && header[1] === 0x4d) littleEndian = false;
     else throw new Error("Not a valid TIFF file");
 
+    const isBigTiff = header[2] === 0x2b && header[3] === 0x00;
+
     const readU16 = (b: Buffer, o: number) =>
       littleEndian ? b.readUInt16LE(o) : b.readUInt16BE(o);
     const readU32 = (b: Buffer, o: number) =>
       littleEndian ? b.readUInt32LE(o) : b.readUInt32BE(o);
+
+    let readU64_num: (b: Buffer, o: number) => number;
+    if (littleEndian) {
+      readU64_num = (b, o) => Number(b.readBigUInt64LE(o));
+    } else {
+      readU64_num = (b, o) => Number(b.readBigUInt64BE(o));
+    }
+
     const readF64 = (b: Buffer, o: number) =>
       littleEndian ? b.readDoubleLE(o) : b.readDoubleBE(o);
 
-    const ifdOffset = readU32(header, 4);
-    const countBuf = Buffer.alloc(2);
-    await fd.read(countBuf, 0, 2, ifdOffset);
-    const count = readU16(countBuf, 0);
-    const entries = Buffer.alloc(count * 12);
-    await fd.read(entries, 0, count * 12, ifdOffset + 2);
+    let ifdOffset: number;
+    let count: number;
+    let entrySize: number;
+    let readCount: (b: Buffer, o: number) => number;
+    let readOffset: (b: Buffer, o: number) => number;
+    let readValueField: (b: Buffer, o: number) => number;
+
+    if (isBigTiff) {
+      const offsetSize = header[4];
+      if (offsetSize !== 8) throw new Error(`Unsupported BigTIFF offset size: ${offsetSize} (expected 8)`);
+      ifdOffset = readU64_num(header, 8);
+      entrySize = 20;
+      readCount = readU64_num;
+      readOffset = readU64_num;
+      readValueField = readU64_num;
+    } else {
+      ifdOffset = readU32(header, 4);
+      entrySize = 12;
+      readCount = readU32;
+      readOffset = readU32;
+      readValueField = readU32;
+    }
+
+    const countBuf = Buffer.alloc(isBigTiff ? 8 : 2);
+    await fd.read(countBuf, 0, countBuf.length, ifdOffset);
+    count = readCount(countBuf, 0);
+
+    const headerBytes = isBigTiff ? 8 : 2;
+    const entries = Buffer.alloc(count * entrySize);
+    await fd.read(entries, 0, count * entrySize, ifdOffset + headerBytes);
 
     const tags: Record<number, number[]> = {};
 
     for (let i = 0; i < count; i++) {
-      const e = entries.subarray(i * 12, i * 12 + 12);
+      const e = entries.subarray(i * entrySize, i * entrySize + entrySize);
       const tag = readU16(e, 0);
       const type = readU16(e, 2);
-      const cnt = readU32(e, 4);
-      const valueField = e.subarray(8, 12);
-      tags[tag] = await readTypeValue(fd, type, cnt, valueField, littleEndian, readU16, readU32, readF64);
+      let cnt: number;
+      let valueField: number;
+
+      if (isBigTiff) {
+        cnt = readU64_num(e, 4);
+        valueField = readOffset(e, 12);
+      } else {
+        cnt = readU32(e, 4);
+        valueField = readU32(e, 8);
+      }
+
+      const valueFieldBuf = e.subarray(isBigTiff ? 12 : 8, isBigTiff ? 20 : 12);
+      tags[tag] = await readTypeValueBig(
+        fd, type, cnt, valueFieldBuf, valueField,
+        littleEndian, readU16, readU32, readU64_num, readF64
+      );
     }
 
     const get = (tag: number, fallback: number[] = []): number[] => tags[tag] ?? fallback;
@@ -195,8 +282,8 @@ async function parseTiffMeta(tifPath: string): Promise<TiffMeta> {
   }
 }
 
-async function readPixel(tifPath: string, lat: number, lon: number): Promise<number | null> {
-  const meta = await parseTiffMeta(tifPath);
+export async function readPixel(tifPath: string, lat: number, lon: number, existingMeta?: TiffMeta): Promise<number | null> {
+  const meta = existingMeta ?? await parseTiffMeta(tifPath);
   if (meta.isTiled) throw new Error("Tiled GeoTIFF not supported — expected stripped layout");
 
   const col = Math.floor((lon - meta.originX) / meta.pixelScaleX);
@@ -250,7 +337,7 @@ async function readPixel(tifPath: string, lat: number, lon: number): Promise<num
   }
 }
 
-async function ensureDecompressed(filePath: string): Promise<string> {
+export async function ensureDecompressed(filePath: string): Promise<string> {
   const isServerless = process.env.VERCEL === "1" || !!process.env.AWS_LAMBDA_FUNCTION_NAME;
   const base = path.basename(filePath).replace(/\.gz$/i, "");
   // The project dir is read-only on serverless — write temp output to /tmp.
@@ -355,23 +442,42 @@ export async function fetchViirsData(site: {
   lat: number;
   lon: number;
   type?: string;
+  id?: string;
 }): Promise<ViirsFetchResult> {
   const endYear = new Date().getFullYear();
   const errors: string[] = [];
+  const availableYears: number[] = [];
 
-  const { values, availableYears, errors: fileErrors } = await readViirsFromFiles(site.lat, site.lon);
+  if (site.id) {
+    const dbReadings = db.prepare(
+      "SELECT year, avg_radiance, sample_count FROM viirs_readings WHERE site_id = ? ORDER BY year"
+    ).all(site.id) as { year: number; avg_radiance: number; sample_count: number }[];
+
+    if (dbReadings.length > 0) {
+      const values: ViirsYearlyValue[] = dbReadings.map(r => ({
+        year: r.year,
+        avg_radiance: r.avg_radiance,
+        sample_count: r.sample_count,
+      }));
+      for (const v of values) availableYears.push(v.year);
+      const filled = fillMissingYears(values, site.lat, site.lon, site.type ?? "observatory", endYear);
+      return { yearly_values: filled, source: availableYears.length === filled.length ? "file" : "mixed", errors, availableYears };
+    }
+  }
+
+  const { values, availableYears: years, errors: fileErrors } = await readViirsFromFiles(site.lat, site.lon);
   errors.push(...fileErrors);
 
   if (values.length === 0) {
     const synthetic = generateSyntheticViirs(site.lat, site.lon, site.type ?? "observatory", endYear);
-    return { yearly_values: synthetic, source: "synthetic", errors, availableYears };
+    return { yearly_values: synthetic, source: "synthetic", errors, availableYears: [] };
   }
 
   const filled = fillMissingYears(values, site.lat, site.lon, site.type ?? "observatory", endYear);
   return {
     yearly_values: filled,
-    source: availableYears.length === filled.length ? "file" : "mixed",
+    source: years.length === filled.length ? "file" : "mixed",
     errors,
-    availableYears,
+    availableYears: years,
   };
 }
