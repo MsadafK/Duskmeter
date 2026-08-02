@@ -1,4 +1,4 @@
-# Duskmeter
+<img width="1983" height="793" alt="Duskmeter Banner" src="https://github.com/user-attachments/assets/cde68fe9-e85a-41f8-a92f-ca65655952b4" />
 
 **Geospatial AI for mapping and tracking global light pollution.**
 
