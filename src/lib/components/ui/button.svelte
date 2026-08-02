@@ -4,13 +4,17 @@
     variant = "primary",
     href,
     class: className = "",
+    disabled = false,
     children,
+    onclick,
     ...rest
   }: {
     variant?: "primary" | "ghost" | "cta" | "secondary";
     href?: string;
     class?: string;
+    disabled?: boolean;
     children?: Snippet;
+    onclick?: (event: MouseEvent) => void;
     [key: string]: any;
   } = $props();
 
@@ -59,15 +63,41 @@
     ].join(" "),
   };
 
-  const cls = `${v[variant]} ${className}`;
+  // Add disabled styles (opacity and pointer-events)
+  const disabledClasses = disabled ? "opacity-50 cursor-not-allowed pointer-events-none" : "";
+  const cls = `${v[variant]} ${disabledClasses} ${className}`.trim();
+
+  // Intercept click events to completely block them when disabled
+  function handleClick(e: MouseEvent) {
+    if (disabled) {
+      e.preventDefault();
+      return;
+    }
+    if (onclick) {
+      onclick(e);
+    }
+  }
 </script>
 
 {#if href}
-  <a {href} class={cls} {...rest}>
+  <a 
+    {href} 
+    class={cls} 
+    aria-disabled={disabled ? "true" : undefined}
+    tabindex={disabled ? -1 : undefined}
+    onclick={handleClick}
+    {...rest}
+  >
     {#if children}{@render children()}{/if}
   </a>
 {:else}
-  <button class={cls} {...rest}>
+  <button 
+    class={cls} 
+    {disabled}
+    aria-disabled={disabled ? "true" : undefined}
+    onclick={handleClick}
+    {...rest}
+  >
     {#if children}{@render children()}{/if}
   </button>
 {/if}
